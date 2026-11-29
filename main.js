@@ -1677,7 +1677,7 @@
         box.innerHTML = `<div class="fd-head"><span>🍨 Add <b>${formatINR(fd.missing)}</b> more to get a <b>FREE dessert</b></span></div><div class="fd-track"><div class="fd-fill" style="width:${pct}%"></div></div>`;
       } else if (fd.key) {
         const p = PRODUCTS.find(x => x.id === fd.key.split('|')[0]);
-        box.innerHTML = `<div class="fd-done">🎉 <b>${p.title}</b> is on us: <b>${formatINR(fd.value)}</b> off!</div>`;
+        box.innerHTML = `<div class="fd-head"><span>🎉 <b>FREE dessert</b> unlocked!</span></div><div class="fd-track"><div class="fd-fill" style="width:100%"></div></div><div class="fd-done" style="margin-top:8px"><b>${p.title}</b> is on us: <b>${formatINR(fd.value)}</b> off!</div>`;
       } else {
         const opts = FREE_DESSERT.ids.map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean).map(p => {
           const out = window.MMStock && window.MMStock.packSoldOut(p.id, '1');
@@ -1687,7 +1687,7 @@
             <span class="fd-pick-go"><s>${formatINR(calcPrice(p, '1'))}</s>${out ? '' : 'FREE · Add'}</span>
           </button>`;
         }).join('');
-        box.innerHTML = `<div class="fd-head"><span>🎁 You unlocked a <b>FREE dessert</b>! Choose one:</span></div><div class="fd-list">${opts}</div>`;
+        box.innerHTML = `<div class="fd-head"><span>🎁 You unlocked a <b>FREE dessert</b>! Choose one:</span></div><div class="fd-track"><div class="fd-fill" style="width:100%"></div></div><div class="fd-list" style="margin-top:10px">${opts}</div>`;
       }
     }
 

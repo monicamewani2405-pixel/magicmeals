@@ -42,15 +42,11 @@
       '<div class="sweet-pop-card">' +
         '<button type="button" class="sweet-pop-close" aria-label="Close">✕</button>' +
         '<img class="sweet-pop-img" src="' + src + '" width="1200" height="800" alt="Something sweet on us. Shop for ₹999 and above and get 1 free dessert with your order: Gajar Halwa, Rawa Sheera or Aam Ras.">' +
-        '<div class="sweet-pop-foot">' +
-          '<button type="button" class="btn sweet-pop-cta">Pick my free dessert</button>' +
-          '<small>Add ₹999 of meals to your cart and choose a dessert: it is free, applied automatically.</small>' +
-        '</div>' +
       '</div>';
     document.body.appendChild(el);
     el.addEventListener('click', function (e) {
       if (e.target === el || e.target.closest('.sweet-pop-close')) { close(); return; }
-      if (e.target.closest('.sweet-pop-cta') || e.target.closest('.sweet-pop-img')) { close(); window.location.hash = 'shop?category=Desserts'; }
+      if (e.target.closest('.sweet-pop-img')) { close(); window.location.hash = 'shop?category=Desserts'; }     // tapping the poster itself: to the desserts (there is no button under it; the free dessert is chosen in the cart)
     });
     return el;
   }

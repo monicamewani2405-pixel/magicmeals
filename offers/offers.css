@@ -35,14 +35,10 @@
 .sweet-pop-card { position: relative; width: min(760px, 100%); margin: auto; border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow-lg); overflow: hidden; }
 .sweet-pop-img { display: block; width: 100%; height: auto; cursor: pointer; }
 .sweet-pop-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
-.sweet-pop-close:focus-visible, .sweet-pop-cta:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
-.sweet-pop-foot { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 16px 16px; text-align: center; }
-.sweet-pop-foot small { color: var(--text-muted); font-size: 12px; }
-.sweet-pop-cta { min-width: 220px; }
+.sweet-pop-close:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
 body:has(.sweet-pop.open) .whatsapp-float-btn { opacity: 0; pointer-events: none; }
 @media (max-width: 600px) {
   .sweet-pop { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
-  .sweet-pop-cta { width: 100%; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .sweet-pop.open .sweet-pop-card { animation: sweetPopIn 0.28s ease-out; }
