@@ -14,7 +14,7 @@ window.SHOPIFY_CONFIG = {
 
   // true: "Checkout" opens the Razorpay Magic Checkout window right on this page (magic-checkout.js, api/magic-order.js). If it cannot open, or the
   // cart holds boxes with two different box codes, the store's cart page (useMagicCart) is used instead. false: always use that fallback.
-  directMagic: false,
+  directMagic: true,
 
   // true: "Checkout" opens the store's cart page, where Razorpay Magic Checkout (COD, partial COD, shipping) takes over. false: Shopify's plain checkout.
   useMagicCart: true,
@@ -22,6 +22,12 @@ window.SHOPIFY_CONFIG = {
   // Minimum order value in rupees (cart total after box discounts). 0 = no minimum: any order can be placed. Delivery is free above 499 and charged
   // below it by the shipping partner at checkout (set in Shopify / Razorpay, not here); the 100 rupee COD fee applies to every COD order.
   minOrderValue: 0,
+
+  // Free dessert offer ("Something sweet on us", poster in offers/): a cart of `threshold` rupees or more gets ONE Single dessert pouch free (the cheapest
+  // one in the cart; if there is none the cart offers the choice of `ids`). Not combined with Build-Your-Own-Box discounts. The price cut itself is made by
+  // Shopify: it needs a discount with this `code` (Buy X get Y: spend 999, get 1 of the three dessert Single pouches at 100% off, once per order), see
+  // tools/free-dessert-check.js. If the code is not set up the checkout stops with a clear message (nothing is charged). enabled: false switches it all off.
+  freeDessert: { enabled: true, threshold: 999, code: 'MEETHAMAGIC', ids: ['gajar-halwa', 'rawa-sheera', 'aam-ras'] },
 
   // Pinned on purpose: an unpinned or retired version is silently served as a different one.
   apiVersion: '2026-07',

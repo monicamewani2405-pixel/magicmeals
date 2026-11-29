@@ -41,9 +41,10 @@ function parseCookies(req) {
   return out;
 }
 
-// -> { token } or null
+// -> { token } or null. The cookie (our own site) or an "Authorization: Bearer <same sealed value>" header (the Shopify theme).
 function readSession(req) {
-  const raw = parseCookies(req)[NAME];
+  let raw = parseCookies(req)[NAME];
+  if (!raw) { const m = /^Bearer\s+([A-Za-z0-9_-]{20,2000})$/.exec(String(req.headers.authorization || '')); raw = m && m[1]; }
   if (!raw) return null;
   const s = open(raw);
   if (!s || !s.t || !s.e || s.e < Date.now()) return null;
@@ -57,8 +58,10 @@ function setSession(res, token, expiresAtIso, remember) {
   const age = Math.max(60, Math.floor((exp - Date.now()) / 1000));
   const life = remember === false ? '' : '; Max-Age=' + age;
   const base = '; Path=/; Secure; SameSite=Lax' + life;
+  const sealed = seal({ t: token, e: exp });
+  res.mmSealed = sealed;                                  // http.send adds it to the answer for the Shopify theme (see THEME_ORIGINS)
   res.setHeader('Set-Cookie', [
-    NAME + '=' + seal({ t: token, e: exp }) + base + '; HttpOnly',
+    NAME + '=' + sealed + base + '; HttpOnly',
     HINT + '=1' + base
   ]);
 }

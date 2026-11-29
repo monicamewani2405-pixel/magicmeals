@@ -78,6 +78,8 @@
         add(parts[0], parts[1] || '1', qty);
       }
     });
+    // Free dessert offer (main.js freeDessertState): its code goes on the cart like a box code; Shopify makes the price cut.
+    if (ctx.discountCode && codes.indexOf(ctx.discountCode) < 0) codes.push(ctx.discountCode);
     return { lines: order.map(function (k) { return merged[k]; }), codes: codes };
   }
 
@@ -146,9 +148,10 @@
       lines.forEach(function (l) { want[l.merchandiseId] = (want[l.merchandiseId] || 0) + l.quantity; });
       var differs = Object.keys(want).concat(Object.keys(got)).some(function (id) { return want[id] !== got[id]; });
       if (differs) problems.push('Shopify\'s cart does not match yours (a line is missing or has a different quantity).');
-      (cart.discountCodes || []).forEach(function (d) { if (!d.applicable) problems.push('The box discount code "' + d.code + '" is not valid in Shopify.'); });
+      var what = function (code) { return ctx.discountCode && code.toLowerCase() === ctx.discountCode.toLowerCase() ? 'The free dessert offer (code "' + code + '")' : 'The box discount code "' + code + '"'; };
+      (cart.discountCodes || []).forEach(function (d) { if (!d.applicable) problems.push(what(d.code) + ' is not valid in Shopify yet.'); });
       codes.forEach(function (c) {
-        if (!(cart.discountCodes || []).some(function (d) { return d.code.toLowerCase() === c.toLowerCase(); })) problems.push('The box discount code "' + c + '" was not applied.');
+        if (!(cart.discountCodes || []).some(function (d) { return d.code.toLowerCase() === c.toLowerCase(); })) problems.push(what(c) + ' was not applied.');
       });
       var total = parseFloat(cart.cost.totalAmount.amount);
       if (Math.abs(total - ctx.subtotal) > 1.01) problems.push('Total differs. Your cart shows ' + money(ctx.subtotal) + ' but Shopify has ' + money(total) + '.');

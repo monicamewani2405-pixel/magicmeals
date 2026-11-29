@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   var BASE = '@@CDN@@';
-  var DIRS = 'pdp|pouch-art|assets|scenes|how-it-works|videos\\/posters|heroes|brochure';
+  var DIRS = 'pdp|pouch-art|assets|scenes|how-it-works|videos\\/posters|heroes|brochure|offers';
   var ROOTS = '(?:logo_live|cropped_logo|magic_meals_logo_saffron|magic_hero_[a-z_]+|thumb_[A-Za-z0-9_-]+)';
   var EXT = '(?:png|jpe?g|webp|svg|gif|ico|pdf)';
   var RE = new RegExp('(^|[\\s"\'(=,;>])((?:\\./)?(?:(?:' + DIRS + ')\\/[^\\s"\'()<>,?#]+|' + ROOTS + ')\\.' + EXT + ')', 'gi');

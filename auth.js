@@ -10,7 +10,18 @@
 (function () {
   'use strict';
 
-  var API = '/api/auth/';
+  // On our own site the login is an HttpOnly cookie. In the Shopify theme (window.MM_API_BASE is set, see the theme build) the page is on the store's
+  // address and the sign-in service is elsewhere, so the service hands back a signed token: it is kept here and sent as "Authorization: Bearer".
+  var BASE = String(window.MM_API_BASE || '').replace(/\/$/, '');
+  var API = BASE + '/api/auth/';
+  var TOKEN_KEY = 'mm_session';
+  function getToken() { try { return window.localStorage.getItem(TOKEN_KEY) || window.sessionStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setToken(v, remember) {
+    try {
+      window.localStorage.removeItem(TOKEN_KEY); window.sessionStorage.removeItem(TOKEN_KEY);
+      if (v) (remember === false ? window.sessionStorage : window.localStorage).setItem(TOKEN_KEY, v);   // "keep me signed in" off: gone when the browser closes
+    } catch (e) { /* storage blocked: the visitor simply has to sign in again next time */ }
+  }
   var user = null;                 // { firstName, lastName, email, phone, addresses[], orders[] } or null
   var view = 'signin';             // signin | signup | forgot
   var countdown = null;            // lockout timer
@@ -24,10 +35,22 @@
 
   /* ---------- API ---------- */
   function api(path, method, payload) {
-    var opts = { method: method, credentials: 'same-origin', headers: { 'Content-Type': 'application/json' } };
+    var opts = { method: method, credentials: BASE ? 'omit' : 'same-origin', headers: { 'Content-Type': 'application/json' } };
+    if (BASE) {
+      opts.headers['X-MM-Client'] = 'theme';
+      var t = getToken();
+      if (t) opts.headers.Authorization = 'Bearer ' + t;
+    }
     if (payload) opts.body = JSON.stringify(payload);
     return fetch(API + path, opts).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (b) { return { status: r.status, body: b || {} }; });
+      return r.json().catch(function () { return {}; }).then(function (b) {
+        b = b || {};
+        if (BASE) {
+          if (b.session) setToken(b.session, payload && payload.remember);
+          else if (r.status === 401 && (path === 'me' || path === 'update')) setToken('');      // the token ended or was revoked
+        }
+        return { status: r.status, body: b };
+      });
     });
   }
 
@@ -131,7 +154,7 @@
 
   // The page can't see the HttpOnly cookie, so a harmless companion cookie (mm_in) says whether to ask at all.
   function restore() {
-    if (!/(?:^|;\s*)mm_in=1/.test(document.cookie)) { readyResolve(); return; }
+    if (BASE ? !getToken() : !/(?:^|;\s*)mm_in=1/.test(document.cookie)) { readyResolve(); return; }
     refresh().then(readyResolve, readyResolve);
   }
 
@@ -159,7 +182,7 @@
   }
 
   function logout() {
-    return api('logout', 'POST', {}).catch(function () { /* the cookie is cleared server-side */ }).then(function () { setUser(null); });
+    return api('logout', 'POST', {}).catch(function () { /* the cookie is cleared server-side */ }).then(function () { if (BASE) setToken(''); setUser(null); });
   }
 
   /* ---------- open / close ---------- */

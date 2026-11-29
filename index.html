@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="videos/video-facade.css">
   <link rel="stylesheet" href="stock-status.css">
   <link rel="stylesheet" href="brochure/brochure.css">
+  <link rel="stylesheet" href="offers/offers.css">
 </head>
 <body>
 
@@ -140,13 +141,24 @@
         </div>
       </div>
 
+      <!-- Free dessert offer (main.js renderFreeDessertBox, offers/offers.css) -->
+      <div class="fd-box" id="freeDessertBox" hidden></div>
+
       <!-- Item Rows -->
       <div id="cartItemsList"></div>
     </div>
 
     <div class="drawer-footer" id="drawerFooter">
-      <div class="subtotal-row">
+      <div class="subtotal-row fd-sub-row" id="cartGrossRow" hidden>
         <span>Subtotal</span>
+        <b id="cartGrossAmt">₹0</b>
+      </div>
+      <div class="subtotal-row fd-sub-row" id="cartFreeRow" hidden>
+        <span>🎁 Free dessert</span>
+        <b id="cartFreeAmt">−₹0</b>
+      </div>
+      <div class="subtotal-row">
+        <span id="cartSubtotalLabel">Subtotal</span>
         <b class="amt" id="cartSubtotalAmt">₹0</b>
       </div>
       <button class="btn checkout-btn" id="checkoutBtn">
@@ -326,6 +338,7 @@
   <script src="videos/product-videos.js" defer></script>
   <script src="videos/video-facade.js" defer></script>
   <script src="brochure/brochure.js" defer></script>
+  <script src="offers/sweet-popup.js" defer></script>
   <script src="pack-prices.js" defer></script>
   <script src="pincode.js" defer></script>
   <script src="stock-status.js" defer></script>

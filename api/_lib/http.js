@@ -4,7 +4,23 @@ const { waitText } = require('./ratelimit');
 
 const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]+\.[^\s@]{2,}$/;
 
+// The Shopify theme runs on the store's own address, so its calls to this service are cross-site. These addresses (and any in the
+// MM_THEME_ORIGINS setting, comma separated) may call /api/auth/*. They sign in with a token in the Authorization header, never a cookie,
+// so no cookie is sent cross-site and there is nothing for another site to forge.
+const THEME_ORIGINS = ['https://1z10zd-y0.myshopify.com', 'https://magicmeals.shop', 'https://www.magicmeals.shop']
+  .concat(String(process.env.MM_THEME_ORIGINS || '').split(',').map(s => s.trim()).filter(Boolean));
+
+function themeOrigin(req) {
+  const o = req.headers.origin;
+  const host = req.headers['x-forwarded-host'] || req.headers.host;
+  if (!o || !THEME_ORIGINS.includes(o)) return null;
+  try { if (new URL(o).host === host) return null; } catch (e) { return null; }      // our own site: the normal same-origin path
+  return o;
+}
+
 function send(res, status, body) {
+  // theme visitors get the signed token in the answer (the page keeps it and sends it back as Authorization: Bearer)
+  if (res.mmTheme && res.mmSealed && body && body.ok) body = Object.assign({}, body, { session: res.mmSealed });
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
   res.setHeader('Cache-Control', 'no-store');          // auth responses are never cached, by the CDN or the browser
@@ -20,8 +36,22 @@ function clientIp(req) {
 
 // Method + same-origin check. Returns true if the request may continue; otherwise it has already answered.
 function guard(req, res, method) {
+  const to = themeOrigin(req);
+  if (to) {
+    res.setHeader('Access-Control-Allow-Origin', to);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-MM-Client');
+    res.setHeader('Access-Control-Max-Age', '600');
+    if (req.method === 'OPTIONS') { res.statusCode = 204; res.end(); return false; }
+    res.mmTheme = true;
+  }
   if (req.method !== method) { res.setHeader('Allow', method); send(res, 405, { ok: false, error: 'method', message: 'That request is not allowed.' }); return false; }
   if (method === 'POST') {
+    if (to) {      // allowed store address: the JSON content type (which forces the browser's preflight) is the only check needed
+      if (!String(req.headers['content-type'] || '').toLowerCase().startsWith('application/json')) { send(res, 415, { ok: false, error: 'content_type', message: 'Please reload the page and try again.' }); return false; }
+      return true;
+    }
     const origin = req.headers.origin;
     const host = req.headers['x-forwarded-host'] || req.headers.host;
     let sameOrigin = true;

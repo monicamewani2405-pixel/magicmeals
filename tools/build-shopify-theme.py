@@ -72,8 +72,11 @@ def rewrite_css(text, src_file):
 
 # ---------------------------------------------------------------- what goes in the theme
 SCRIPTS = []          # theme assets, in page order, from index.html (minus the ones that do not apply on Shopify)
-DROP_SCRIPTS = {'auth.js', 'profile.js', 'magic-checkout.js'}
-DROP_CSS = {'profile.css'}
+DROP_SCRIPTS = set()          # (magic-checkout.js, the direct Razorpay window, calls the Vercel service through MM_API_BASE; if it cannot open, the store's cart page is the fallback)
+DROP_CSS = set()
+# The site's own sign-in window (Google, email + password) and profile page stay in the theme. They call this sign-in service (api/auth/*), which accepts
+# calls from the store's address (api/_lib/http.js THEME_ORIGINS) and answers with a signed token that auth.js keeps (see MM_API_BASE there).
+API_BASE = 'https://magicmeals-one.vercel.app'
 EXTRA_ASSETS = ['vendor/three.min.js', 'vendor/OrbitControls.js']          # loaded later by the code, not by a tag
 
 
@@ -102,18 +105,13 @@ def build():
         css_names.append(href)
         css_tags.append(f'<link rel="stylesheet" href="@@ASSET:{aname(href)}@@">')
 
-    # ---- body: SPA markup without the sign-in window and without the script tags
+    # ---- body: SPA markup (with the sign-in window) without the script tags
     body = html[html.index('<body>') + 6:html.index('</body>')]
-    a = body.index('<!-- Sign In / Sign Up / Forgot modal')
-    b = body.index('<!-- GSAP 3.12.5')
-    body = body[:a] + body[b:]                                    # (the sign-in window sits between those two comments)
     script_srcs = re.findall(r'<script src="([^"?]+)(?:\?[^"]*)?"[^>]*></script>', body)
     body = re.sub(r'[ \t]*<script src="[^"]+"[^>]*></script>\n?', '', body)
     body = re.sub(r'<link rel="stylesheet"[^>]*>\n?', '', body)
     body = re.sub(r'(src|href|poster|content)="([^"]+)"', lambda m: (f'{m.group(1)}="{cdn(r)}"' if (r := resolve_media('index.html', m.group(2))) else m.group(0)), body)
     scripts = [s for s in script_srcs if s not in DROP_SCRIPTS]
-    # the theme's own scripts: account link instead of the sign-in window, in front of main.js
-    scripts.insert(scripts.index('pack-prices.js') if 'pack-prices.js' in scripts else 0, 'theme-account.js')
     assets = css_names + scripts + EXTRA_ASSETS + ['theme-cart.css']
     SCRIPTS[:] = scripts
 
@@ -127,7 +125,7 @@ def build():
         """-> (script with the file base and the theme asset addresses [Liquid evaluated], script with the policy pages [Liquid switched off])"""
         pol = json.dumps(policies, ensure_ascii=False).replace('</', '<\\/')
         amap = ('{' + ','.join(f'"{k}":"@@ASSET:{v}@@"' for k, v in assets_map.items()) + '}')
-        return (f'<script>window.MM_FILES="{CDN}";window.MM_ASSETS={amap};window.MM_ASSET=function(n){{return window.MM_ASSETS[n]||n}};</script>',
+        return (f'<script>window.MM_FILES="{CDN}";window.MM_API_BASE="{API_BASE}";window.MM_ASSETS={amap};window.MM_ASSET=function(n){{return window.MM_ASSETS[n]||n}};</script>',
                 f'<script>window.MM_POLICIES={pol};</script>')
 
     contact_form = ('{% form \'contact\', id: \'mmBrochureShopifyForm\', style: \'display:none\' %}'
@@ -137,7 +135,7 @@ def build():
     razorpay = read('tools/theme-razorpay-block.html')
 
     # any picture path still written in the page markup (reel thumbnails, logos, inline styles) -> its Shopify address, same rule as the run-time shim
-    token = re.compile(r"""(^|[\s"'(=,;>])((?:\./)?(?:(?:pdp|pouch-art|assets|scenes|how-it-works|videos/posters|heroes|brochure)/[^\s"'()<>,?#]+|(?:logo_live|cropped_logo|magic_meals_logo_saffron|magic_hero_[a-z_]+|thumb_[A-Za-z0-9_-]+))\.(?:png|jpe?g|webp|svg|gif|ico|pdf))""", re.I)
+    token = re.compile(r"""(^|[\s"'(=,;>])((?:\./)?(?:(?:pdp|pouch-art|assets|scenes|how-it-works|videos/posters|heroes|brochure|offers)/[^\s"'()<>,?#]+|(?:logo_live|cropped_logo|magic_meals_logo_saffron|magic_hero_[a-z_]+|thumb_[A-Za-z0-9_-]+))\.(?:png|jpe?g|webp|svg|gif|ico|pdf))""", re.I)
     body = token.sub(lambda m: m.group(1) + cdn(m.group(2)[2:] if m.group(2).startswith('./') else m.group(2)), body)
     spa_head = '\n  '.join([title, desc] + fonts + preload + [icon] + css_tags)
     spa_body = body.strip() + '\n  ' + contact_form + '\n  ' + '\n  '.join(f'<script src="@@ASSET:{aname(s)}@@" defer></script>' for s in scripts)
@@ -211,9 +209,7 @@ def build():
 
     # ---- assets: code and styles (pictures are in Shopify Files)
     for n in assets:
-        if n == 'theme-account.js':
-            text = read('tools/theme-account.js')
-        elif n == 'theme-cart.css':
+        if n == 'theme-cart.css':
             text = read('tools/theme-cart.css')
         else:
             text = read(n)
@@ -266,7 +262,6 @@ def razorpay_static():
 def patch_js(name, text):
     if name == 'shopify-config.js':
         text = patch(text, "shopDomain: '1z10zd-y0.myshopify.com',", "shopDomain: window.location.host,        // the Shopify theme runs on the store itself: same address for the Storefront API and the cart pages", 'cfg domain')
-        text = patch(text, 'directMagic: false,', 'directMagic: false,', 'cfg direct')
     elif name == 'main.js':
         text = patch(text, "fetch(`policies/${key}.html`).then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })",
                      "Promise.resolve((window.MM_POLICIES || {})[key] || '').then(t => { if (!t) throw new Error(404); return t; })", 'policies')

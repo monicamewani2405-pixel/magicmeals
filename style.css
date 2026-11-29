@@ -1433,6 +1433,15 @@
       .whatsapp-float-btn svg { width: 28px; height: 28px; }
     }
 
+    /* the WhatsApp button steps aside while the cart, the menu or a dialog is open (on phones it sat on top of the cart's checkout button) */
+    body:has(.cart-drawer.open) .whatsapp-float-btn,
+    body:has(.mobile-drawer.open) .whatsapp-float-btn,
+    body:has(.bro-backdrop:not([hidden])) .whatsapp-float-btn,
+    body:has(.auth-modal-backdrop.open) .whatsapp-float-btn {
+      opacity: 0;
+      pointer-events: none;
+    }
+
     /* Trust Highlights Strip */
     .trust-strip {
       display: flex;
@@ -2585,6 +2594,17 @@
         transform-origin: center;
       }
       .drawer-footer { padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px)); }
+    }
+
+    /* Phones only: the menu button (left) and the three icons (right) take the SAME width, so the logo sits exactly in the middle.
+       The three icons are a little smaller than the 44px tap areas used on tablets (about 32 to 38px, growing with the screen). */
+    @media (max-width: 600px) {
+      .header-inner { --hdr-icon: clamp(32px, 9.4vw, 38px); }
+      .header-left-group { flex: 0 0 calc(var(--hdr-icon) * 3); justify-content: flex-start; }
+      .header-right-actions { flex: 0 0 calc(var(--hdr-icon) * 3); justify-content: flex-end; }
+      .header-right-actions .icon-btn { width: var(--hdr-icon); height: var(--hdr-icon); border-radius: 10px; }
+      .header-right-actions .icon-btn svg { width: 21px; height: 21px; }
+      .header-center-logo { min-width: 0; }
     }
 
     /* Auth Modal */

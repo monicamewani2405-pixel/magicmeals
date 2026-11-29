@@ -14,6 +14,8 @@
   'use strict';
   var SDK = 'https://checkout.razorpay.com/v1/magic-checkout.js';
   var sdkPromise = null;
+  // On our own site the two calls below go to this same address; in the Shopify theme window.MM_API_BASE is the sign-in/checkout service on Vercel (it accepts calls from the store, api/_lib/http.js).
+  var BASE = String(window.MM_API_BASE || '').replace(/\/$/, '');
 
   function loadSdk() {
     if (window.Razorpay) return Promise.resolve();
@@ -29,7 +31,7 @@
   }
 
   function post(url, data) {
-    return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
+    return fetch(BASE + url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
       .then(function (r) { return r.json().catch(function () { return {}; }); });
   }
 

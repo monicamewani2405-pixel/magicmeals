@@ -1645,6 +1645,52 @@
       }, 0);
     }
 
+    // ---- Free dessert offer (poster "Something sweet on us"; config: SHOPIFY_CONFIG.freeDessert; styles: offers/offers.css)
+    // Cart of `threshold` or more (full prices, dessert included) -> one Single dessert pouch is free: the CHEAPEST one in the cart (Shopify's Buy X get Y
+    // takes the cheapest too, so the site and the store always agree). No dessert in the cart yet -> the drawer offers the choice. Off when a Build-Your-Own-Box
+    // is in the cart (its own discount; the store keeps one code per visitor).
+    const FREE_DESSERT = Object.assign({ enabled: false, threshold: 999, code: '', ids: [] }, (window.SHOPIFY_CONFIG || {}).freeDessert || {});
+    function freeDessertState() {
+      const gross = getCartSubtotal();
+      const hasBox = Object.keys(State.cart).some(k => k.startsWith('BYOB'));
+      const out = { active: !!(FREE_DESSERT.enabled && FREE_DESSERT.code) && !hasBox, gross, reached: false, missing: Math.max(0, FREE_DESSERT.threshold - gross), key: null, value: 0, payable: gross };
+      if (!out.active) return out;
+      out.reached = gross >= FREE_DESSERT.threshold;
+      if (!out.reached) return out;
+      FREE_DESSERT.ids.forEach(id => {
+        const p = PRODUCTS.find(x => x.id === id);
+        if (p && (State.cart[id + '|1'] || 0) > 0 && (!out.key || calcPrice(p, '1') < out.value)) { out.key = id + '|1'; out.value = calcPrice(p, '1'); }
+      });
+      out.payable = gross - out.value;
+      return out;
+    }
+    function getCartPayable() { return freeDessertState().payable; }
+    window.MMOffer = { unlocked: () => { const s = freeDessertState(); return s.reached; } };   // offers/sweet-popup.js stops showing the poster once it is unlocked
+
+    function renderFreeDessertBox(fd) {
+      const box = document.getElementById('freeDessertBox');
+      if (!box) return;
+      if (!fd.active || fd.gross <= 0) { box.hidden = true; box.innerHTML = ''; return; }
+      box.hidden = false;
+      if (!fd.reached) {
+        const pct = Math.min(100, Math.round(fd.gross / FREE_DESSERT.threshold * 100));
+        box.innerHTML = `<div class="fd-head"><span>🍨 Add <b>${formatINR(fd.missing)}</b> more to get a <b>FREE dessert</b></span></div><div class="fd-track"><div class="fd-fill" style="width:${pct}%"></div></div>`;
+      } else if (fd.key) {
+        const p = PRODUCTS.find(x => x.id === fd.key.split('|')[0]);
+        box.innerHTML = `<div class="fd-done">🎉 <b>${p.title}</b> is on us: <b>${formatINR(fd.value)}</b> off!</div>`;
+      } else {
+        const opts = FREE_DESSERT.ids.map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean).map(p => {
+          const out = window.MMStock && window.MMStock.packSoldOut(p.id, '1');
+          return `<button type="button" class="fd-pick" data-fd-add="${p.id}"${out ? ' disabled' : ''}>
+            <img src="${thumbSrc(p.img)}" alt="" decoding="async" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
+            <span class="fd-pick-name">${p.title}<small>${out ? 'Sold out right now' : 'Single pouch'}</small></span>
+            <span class="fd-pick-go"><s>${formatINR(calcPrice(p, '1'))}</s>${out ? '' : 'FREE · Add'}</span>
+          </button>`;
+        }).join('');
+        box.innerHTML = `<div class="fd-head"><span>🎁 You unlocked a <b>FREE dessert</b>! Choose one:</span></div><div class="fd-list">${opts}</div>`;
+      }
+    }
+
     function getQtyInCart(productId) {
       return State.cart[productId + '|1'] || 0;
     }
@@ -2739,7 +2785,8 @@
 
     function renderCartDrawer() {
       const totalCount = getCartTotalCount();
-      const subtotal = getCartSubtotal();
+      const fd = freeDessertState();
+      const subtotal = fd.payable;
       const freeShipThreshold = 499;
       const leftForFreeShip = Math.max(0, freeShipThreshold - subtotal);
       const shipPercent = Math.min(100, Math.round((subtotal / freeShipThreshold) * 100));
@@ -2798,7 +2845,8 @@
           const [id, pack] = key.split('|');
           const p = PRODUCTS.find(x => x.id === id);
           if (!p) return '';
-          const linePrice = calcPrice(p, pack) * qty;
+          const freeHere = key === fd.key ? fd.value : 0;
+          const linePrice = calcPrice(p, pack) * qty - freeHere;
           const packName = p.category === 'Combos' ? 'Combo' : packLabel(pack);
 
           return `
@@ -2809,7 +2857,7 @@
               <div class="cart-item-info">
                 <b>${p.title}</b>
                 <small>${packName}</small>
-                <span class="item-price">${formatINR(linePrice)}</span>
+                <span class="item-price">${freeHere ? `<s class="fd-was">${formatINR(linePrice + freeHere)}</s>` : ''}${freeHere && linePrice === 0 ? '<span class="fd-free">FREE</span>' : formatINR(linePrice)}${freeHere && qty > 1 ? ' <small class="fd-free-note">(1 free)</small>' : ''}</span>
               </div>
               <div class="qty-stepper" style="width:96px; min-height:34px;">
                 <button data-drawer-minus="${key}">−</button>
@@ -2822,6 +2870,12 @@
       }
 
       $('#cartSubtotalAmt').textContent = formatINR(subtotal);
+      const showFree = fd.value > 0;
+      $('#cartGrossRow').hidden = !showFree;
+      $('#cartFreeRow').hidden = !showFree;
+      $('#cartSubtotalLabel').textContent = showFree ? 'Total' : 'Subtotal';
+      if (showFree) { $('#cartGrossAmt').textContent = formatINR(fd.gross); $('#cartFreeAmt').textContent = '−' + formatINR(fd.value); }
+      renderFreeDessertBox(fd);
     }
 
     function navigateTo(view, productId = null, category = null) {
@@ -3226,6 +3280,12 @@
       }
 
       
+      if (target.dataset.fdAdd) {          // cart drawer: "choose your free dessert"
+        modifyCart(target.dataset.fdAdd + '|1', 1);
+        showToast('Free dessert added to your meal box');
+        return;
+      }
+
       if (target.id === 'heroJainQuickBtn') {
         State.jainOnly = true;
         navigateTo('shop');
@@ -3557,7 +3617,8 @@
           byobBundles: State.byobBundles,
           getProduct: id => PRODUCTS.find(x => x.id === id),
           calcPrice,
-          subtotal: getCartSubtotal()
+          subtotal: getCartPayable(),                                   // after the free dessert: shopify-connector.js compares it with Shopify's own total
+          discountCode: freeDessertState().value > 0 ? FREE_DESSERT.code : ''
         });
         if (result.ok) {
           // Preferred: the Razorpay Magic window opens right here. If it cannot open, fall through to the store's cart page / plain checkout.

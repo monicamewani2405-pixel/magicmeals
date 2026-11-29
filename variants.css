@@ -81,6 +81,8 @@
   transition: background-color 0.6s ease;
 }
 body[data-view="home"] .v-switcher { margin-top: -72px; }
+/* phones: the header is 63px tall (62px bar + 1px border), not 72px. Pulling the hero up by 72px made it cover the bottom 9px of the promo bar and clip its text. */
+@media (max-width: 600px) { body[data-view="home"] .v-switcher { margin-top: -63px; } }
 .v-switcher-headline {
   position: relative;
   z-index: 1;
