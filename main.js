@@ -1675,20 +1675,36 @@
       if (!fd.reached) {
         const pct = Math.min(100, Math.round(fd.gross / FREE_DESSERT.threshold * 100));
         box.innerHTML = `<div class="fd-head"><span>🍨 Add <b>${formatINR(fd.missing)}</b> more to get a <b>FREE dessert</b></span></div><div class="fd-track"><div class="fd-fill" style="width:${pct}%"></div></div>`;
-      } else if (fd.key) {
-        const p = PRODUCTS.find(x => x.id === fd.key.split('|')[0]);
-        box.innerHTML = `<div class="fd-head"><span>🎉 <b>FREE dessert</b> unlocked!</span></div><div class="fd-track"><div class="fd-fill" style="width:100%"></div></div><div class="fd-done" style="margin-top:8px"><b>${p.title}</b> is on us: <b>${formatINR(fd.value)}</b> off!</div>`;
       } else {
+        // unlocked: ALL desserts are always offered. None in the cart -> "FREE · Add"; one is the free one -> it is ticked and the others say "Switch".
+        const cur = fd.key ? fd.key.split('|')[0] : null;
         const opts = FREE_DESSERT.ids.map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean).map(p => {
           const out = window.MMStock && window.MMStock.packSoldOut(p.id, '1');
-          return `<button type="button" class="fd-pick" data-fd-add="${p.id}"${out ? ' disabled' : ''}>
+          const isFree = p.id === cur;
+          const go = out ? '' : isFree ? '✓ FREE' : cur ? 'FREE · Switch' : 'FREE · Add';
+          return `<button type="button" class="fd-pick${isFree ? ' is-free' : ''}" data-fd-add="${p.id}"${out || isFree ? ' disabled' : ''}>
             <img src="${thumbSrc(p.img)}" alt="" decoding="async" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
-            <span class="fd-pick-name">${p.title}<small>${out ? 'Sold out right now' : 'Single pouch'}</small></span>
-            <span class="fd-pick-go"><s>${formatINR(calcPrice(p, '1'))}</s>${out ? '' : 'FREE · Add'}</span>
+            <span class="fd-pick-name">${p.title}<small>${out ? 'Sold out right now' : isFree ? 'In your meal box, on us' : 'Single pouch'}</small></span>
+            <span class="fd-pick-go"><s>${formatINR(calcPrice(p, '1'))}</s>${go}</span>
           </button>`;
         }).join('');
-        box.innerHTML = `<div class="fd-head"><span>🎁 You unlocked a <b>FREE dessert</b>! Choose one:</span></div><div class="fd-track"><div class="fd-fill" style="width:100%"></div></div><div class="fd-list" style="margin-top:10px">${opts}</div>`;
+        const head = cur ? `🎉 <b>FREE dessert</b> unlocked! <b>${PRODUCTS.find(x => x.id === cur).title}</b> is on us: <b>${formatINR(fd.value)}</b> off. Want a different one? Switch below.` : `🎁 You unlocked a <b>FREE dessert</b>! Choose one:`;
+        box.innerHTML = `<div class="fd-head"><span>${head}</span></div><div class="fd-track"><div class="fd-fill" style="width:100%"></div></div><div class="fd-list" style="margin-top:10px">${opts}</div>`;
       }
+    }
+
+    // Free dessert: add the chosen one; if another dessert is already the free one, it is swapped (one unit of it is replaced), never doubled.
+    function chooseFreeDessert(id) {
+      const fd = freeDessertState();
+      if (window.MMStock && window.MMStock.packSoldOut(id, '1')) { showToast('Sorry, this one is sold out right now.'); return; }
+      const key = id + '|1';
+      if (fd.key && fd.key !== key) {
+        State.cart[fd.key] -= 1;
+        if (State.cart[fd.key] <= 0) delete State.cart[fd.key];
+      }
+      State.cart[key] = (State.cart[key] || 0) + 1;
+      renderCartDrawer();
+      renderApp();
     }
 
     function getQtyInCart(productId) {
@@ -3281,7 +3297,7 @@
 
       
       if (target.dataset.fdAdd) {          // cart drawer: "choose your free dessert"
-        modifyCart(target.dataset.fdAdd + '|1', 1);
+        chooseFreeDessert(target.dataset.fdAdd);
         showToast('Free dessert added to your meal box');
         return;
       }

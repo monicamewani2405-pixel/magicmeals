@@ -15,6 +15,8 @@
 .fd-pick { display: grid; grid-template-columns: 44px 1fr auto; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 8px 10px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg); cursor: pointer; font: inherit; color: var(--text); }
 .fd-pick:hover:not(:disabled) { border-color: var(--brand-primary); }
 .fd-pick:disabled { opacity: 0.5; cursor: not-allowed; }
+.fd-pick.is-free:disabled { opacity: 1; border-color: var(--veg-green); cursor: default; }
+.fd-pick.is-free .fd-pick-go { color: var(--veg-green); }
 .fd-pick img { width: 44px; height: 44px; object-fit: contain; border-radius: 8px; background: var(--bg-alt); }
 .fd-pick-name { font-weight: 700; font-size: 13.5px; display: block; }
 .fd-pick-name small { display: block; font-weight: 500; color: var(--text-muted); font-size: 11.5px; }
