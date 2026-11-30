@@ -1,4 +1,5 @@
-/* api/_lib/ordermail.js: the order emails. After a payment is confirmed (api/magic-complete.js) TWO emails are sent, both with the same clean, minimal layout:
+/* api/_lib/ordermail.js: the order emails. After a payment is confirmed (api/magic-complete.js) the OWNER's email is sent. A CUSTOMER confirmation with the same clean, minimal layout
+   is built too but is OFF by default (CUSTOMER_MAIL=1 switches it on), because Shopify always sends its own order confirmation. The two layouts:
      1. the OWNER's copy ("New order: #1003"): customer, billing + shipping address, every item with its picture, subtotal / coupon / shipping / COD charges / total,
         payment method, payment id, and a button to the order in Shopify.
      2. the CUSTOMER's confirmation ("Thank you for your order"): the same bill without the extra details (no payment ids, no admin link): picture, name and price of
@@ -8,7 +9,8 @@
        MAIL_TO                                       where the owner copy goes (optional ORDER_MAIL_TO overrides it for orders only; several addresses: separate with commas)
        MAIL_FROM                                     optional
        SITE_URL                                      optional, the address of the website (logo and item pictures are loaded from it); default https://magicmeals-one.vercel.app
-       CUSTOMER_MAIL=0                               optional: switch the customer's email off (e.g. to let Shopify's own confirmation be the only one)
+       CUSTOMER_MAIL=1                               optional: switch the customer's email ON. It is OFF by default, because Shopify always sends its own order confirmation
+                                                     and the customer would get two. (The owner's copy is always on.)
    Item pictures: <website>/email-thumbs/<product id>.jpg (made by tools/make-email-thumbs.py).
    BROCHURE_TEST_MODE=1 sends nothing and returns the message instead (local tests).
    Customer name / phone / email / addresses and the amounts come from Razorpay's reply when it carries them (looked for under the usual names); what it does not send is
@@ -274,6 +276,7 @@ async function deliver(msg, key, o, needTo) {
   }
 }
 const notifyOwner = o => deliver(buildMessage(o), 'ordmail:', o, true);
-const notifyCustomer = o => process.env.CUSTOMER_MAIL === '0' ? Promise.resolve({ sent: false, why: 'switched_off' }) : deliver(buildCustomerMessage(o), 'custmail:', o, false);
+// The customer's own confirmation is OFF unless CUSTOMER_MAIL=1: Shopify cannot be stopped from sending its order confirmation, so sending ours as well gave the customer two emails.
+const notifyCustomer = o => process.env.CUSTOMER_MAIL !== '1' ? Promise.resolve({ sent: false, why: 'switched_off' }) : deliver(buildCustomerMessage(o), 'custmail:', o, false);
 
 module.exports = { notifyOwner, notifyCustomer, buildMessage, buildCustomerMessage, cleanSummary, findCustomer, findAmounts };

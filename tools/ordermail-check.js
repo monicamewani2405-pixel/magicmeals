@@ -84,10 +84,13 @@ const { buildMessage, buildCustomerMessage, cleanSummary, findCustomer, findAmou
   assert('silly numbers are ignored', cleanSummary({ lines: [{ title: 'A', qty: 1, price: 'abc' }], total: '1e9' }).total === null);
 
   // both go out from the real endpoint (test transport) and the customer one can be switched off
+  const off = await Promise.all([notifyOwner(base), notifyCustomer(base)]);
+  assert('DEFAULT: the owner still gets the email, the customer gets NOTHING from us (Shopify sends theirs)', off[0].sent && off[0].test.to[0].address === 'owner@magicmeals.test' && off[1].sent === false && off[1].why === 'switched_off', JSON.stringify(off[1]));
+  process.env.CUSTOMER_MAIL = '1';
   const both = await Promise.all([notifyOwner(base), notifyCustomer(base)]);
-  assert('notifyOwner and notifyCustomer both send (test transport) to different people', both[0].sent && both[1].sent && both[0].test.to[0].address === 'owner@magicmeals.test' && both[1].test.to[0].address === 'buyer@example.com');
+  assert('CUSTOMER_MAIL=1 switches the customer email on: both send (test transport) to different people', both[0].sent && both[1].sent && both[0].test.to[0].address === 'owner@magicmeals.test' && both[1].test.to[0].address === 'buyer@example.com');
   process.env.CUSTOMER_MAIL = '0';
-  assert('CUSTOMER_MAIL=0 switches the customer email off', (await notifyCustomer(base)).sent === false); delete process.env.CUSTOMER_MAIL;
+  assert('CUSTOMER_MAIL=0 (or anything but 1) keeps it off', (await notifyCustomer(base)).sent === false); delete process.env.CUSTOMER_MAIL;
 
   delete process.env.BROCHURE_TEST_MODE; delete process.env.SMTP_HOST;
   razorpayAnswer = { order_id: '#1005', order_status_url: 'https://1z10zd-y0.myshopify.com/x' };

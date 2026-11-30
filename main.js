@@ -1694,6 +1694,7 @@
     }
     function getCartPayable() { return freeOfferState().payable; }
     window.MMOffer = { unlocked: () => freeOfferState().reached };
+    window.MMProductThumb = id => { const p = PRODUCTS.find(x => x.id === id); return p ? thumbSrc(p.img) : ''; };   // small picture of a product (thank-you page after a payment)
     window.MMCartClear = () => { State.cart = {}; State.byobBundles = {}; State.byobSlots = []; renderCartDrawer(); };   // after a paid order (magic-checkout.js thank-you page)
 
     function renderFreeOfferBox(fd) {
@@ -2973,6 +2974,7 @@
       drawer.classList.toggle('open', isOpen);
       overlay.classList.toggle('open', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
+      if (isOpen && window.MagicDirect && (window.SHOPIFY_CONFIG || {}).directMagic) window.MagicDirect.warm();   // payment script + order service get ready before "Checkout" is pressed
     }
 
     
@@ -3679,7 +3681,7 @@
       btn.innerHTML = `
         <span style="display:inline-flex; align-items:center; justify-content:center; gap:8px;">
           <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5" fill="none" style="animation: spin 0.8s linear infinite;"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-          Connecting to Shopify...
+          Please wait...
         </span>
       `;
 
@@ -3693,7 +3695,8 @@
           subtotal: getCartPayable(),                                   // after the free pouch: shopify-connector.js compares it with Shopify's own total
           discountCode: freeOfferState().value > 0 && !FREE_OFFER.automatic ? FREE_OFFER.code : '',   // an automatic discount needs no code
           autoOffer: freeOfferState().value > 0 && FREE_OFFER.automatic ? FREE_OFFER.title : '',
-          offerValue: freeOfferState().value
+          offerValue: freeOfferState().value,
+          onDirect: d => { if (window.MagicDirect) window.MagicDirect.prepare(d); }   // starts the payment order while the live check is still finishing (faster)
         });
         if (result.ok) {
           // Preferred: the Razorpay Magic window opens right here. If it cannot open, fall through to the store's cart page / plain checkout.

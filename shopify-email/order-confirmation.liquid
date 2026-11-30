@@ -1,0 +1,281 @@
+{% comment %}
+  MAGIC MEALS: Shopify customer email "Order confirmation".
+
+  WHERE TO PASTE IT
+    Shopify admin > Settings > Notifications > Customer notifications > Order confirmation > Edit code.
+    Select everything in the box, delete it, paste this whole file, Save. Use "Preview" to look at it (and "Send test email").
+  EMAIL SUBJECT (the Subject field just above the code box):
+    Your Magic Meals order {{ order_name }} is confirmed
+  SENDER NAME: comes from Settings > General > Store name. Set it to "Magic Meals" (it is "Store 2" now).
+
+  Only documented Shopify variables are used. If a variable is missing in your store, that block simply stays empty or hidden (nothing breaks).
+{% endcomment %}
+{% assign first_name = shipping_address.first_name | default: billing_address.first_name | default: customer.first_name %}
+
+{%- comment -%} what the items cost before discounts, and what was saved (the Free breakfast offer is a discount on the free pouch) {%- endcomment -%}
+{% assign gross = 0 %}
+{% assign total_qty = 0 %}
+{% for line in subtotal_line_items %}
+  {% assign gross = gross | plus: line.original_line_price %}
+  {% assign total_qty = total_qty | plus: line.quantity %}
+{% endfor %}
+{% assign savings = gross | minus: subtotal_price %}
+{% capture discount_label %}{% for da in discount_applications %}{{ da.title }}{% unless forloop.last %}, {% endunless %}{% endfor %}{% endcapture %}
+
+{%- comment -%} anything on top of items + shipping + tax that is part of the total (for example the cash-on-delivery fee) {%- endcomment -%}
+{% if taxes_included %}{% assign tax_add = 0 %}{% else %}{% assign tax_add = tax_price %}{% endif %}
+{% assign extra = total_price | minus: subtotal_price | minus: shipping_price | minus: tax_add %}
+
+{%- comment -%} how it was paid: online in full, cash on delivery, or part online and the rest on delivery {%- endcomment -%}
+{% assign paid = 0 %}
+{% for t in transactions %}{% if t.status == 'success' %}{% if t.kind == 'sale' or t.kind == 'capture' %}{% assign paid = paid | plus: t.amount %}{% endif %}{% endif %}{% endfor %}
+{% assign due = total_price | minus: paid %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="x-apple-disable-message-reformatting">
+  <title>Your Magic Meals order {{ order_name }} is confirmed</title>
+  <style>
+    body, table, td, a { -webkit-text-size-adjust: 100%; -ms-text-size-adjust: 100%; }
+    table, td { mso-table-lspace: 0pt; mso-table-rspace: 0pt; }
+    img { -ms-interpolation-mode: bicubic; border: 0; outline: none; text-decoration: none; }
+    body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
+    a { text-decoration: none; }
+    @media only screen and (max-width: 620px) {
+      .mm-card { border-radius: 0 !important; width: 100% !important; }
+      .mm-pad { padding-left: 20px !important; padding-right: 20px !important; }
+      .mm-h1 { font-size: 27px !important; }
+      .mm-col { display: block !important; width: 100% !important; padding: 0 0 18px 0 !important; }
+      .mm-btn a { display: block !important; }
+    }
+  </style>
+</head>
+<body style="margin:0;padding:0;background-color:#f1f3f5;">
+
+  <!-- preview text shown next to the subject in the inbox -->
+  <div style="display:none;font-size:1px;line-height:1px;max-height:0;max-width:0;opacity:0;overflow:hidden;mso-hide:all;">
+    Order {{ order_name }} is confirmed. Your meals are getting ready to ship. &#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;&#847;&zwnj;&nbsp;
+  </div>
+
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f1f3f5;">
+    <tr>
+      <td align="center" style="padding:28px 12px;">
+
+        <table role="presentation" class="mm-card" width="600" cellpadding="0" cellspacing="0" border="0" style="width:100%;max-width:600px;background-color:#ffffff;border-radius:18px;overflow:hidden;font-family:Arial,Helvetica,sans-serif;">
+
+          <!-- brand stripe -->
+          <tr><td height="6" style="height:6px;line-height:6px;font-size:0;background-color:#0173C2;background-image:linear-gradient(90deg,#014E82,#0173C2 55%,#00A7D6);">&nbsp;</td></tr>
+
+          <!-- logo -->
+          <tr>
+            <td class="mm-pad" align="center" style="padding:30px 36px 6px 36px;">
+              <a href="{{ shop.url }}" style="text-decoration:none;"><img src="https://cdn.shopify.com/s/files/1/1062/6072/6043/files/logo_live.png?v=1795858673" alt="Magic Meals" width="150" style="display:block;width:150px;max-width:150px;height:auto;margin:0 auto;"></a>
+            </td>
+          </tr>
+
+          <!-- hero -->
+          <tr>
+            <td class="mm-pad" align="center" style="padding:22px 36px 8px 36px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr><td align="center" width="64" height="64" style="width:64px;height:64px;border-radius:32px;background-color:#e6f3ec;color:#15803D;font-family:Arial,Helvetica,sans-serif;font-size:32px;line-height:64px;font-weight:bold;text-align:center;">&#10003;</td></tr>
+              </table>
+              <div style="margin:16px 0 6px 0;font-size:12px;line-height:16px;letter-spacing:2px;text-transform:uppercase;color:#15803D;font-weight:bold;">Order confirmed</div>
+              <h1 class="mm-h1" style="margin:0 0 12px 0;font-size:32px;line-height:38px;font-weight:bold;color:#111111;letter-spacing:-0.5px;">{% if first_name != blank %}Thank you, {{ first_name }}!{% else %}Thank you for your order!{% endif %}</h1>
+              <p style="margin:0 auto;max-width:440px;font-size:15px;line-height:24px;color:#5a5a5a;">Your meals are getting ready to ship. When they arrive, tear open the pouch, add hot water and wait a few minutes.</p>
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center" style="margin:20px auto 0 auto;">
+                <tr><td align="center" style="background-color:#E3F1FB;border-radius:999px;padding:9px 20px;font-size:13px;line-height:18px;color:#014E82;"><span style="color:#6b6b6b;text-transform:uppercase;letter-spacing:1px;font-size:11px;font-weight:bold;">Order</span>&nbsp;&nbsp;<strong style="font-size:16px;">{{ order_name }}</strong>&nbsp;&nbsp;<span style="color:#6b6b6b;">&middot;&nbsp;{{ created_at | date: "%B %-d, %Y" }}</span></td></tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- button -->
+          {% if order_status_url %}
+          <tr>
+            <td class="mm-pad mm-btn" align="center" style="padding:24px 36px 8px 36px;">
+              <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                <tr><td align="center" bgcolor="#0173C2" style="border-radius:12px;"><a href="{{ order_status_url }}" style="display:inline-block;padding:15px 38px;font-family:Arial,Helvetica,sans-serif;font-size:15px;line-height:20px;font-weight:bold;color:#ffffff;text-decoration:none;border-radius:12px;">View your order</a></td></tr>
+              </table>
+            </td>
+          </tr>
+          {% endif %}
+
+          <!-- items -->
+          <tr>
+            <td class="mm-pad" style="padding:30px 36px 0 36px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding:0 0 10px 0;font-size:11px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;color:#6b6b6b;font-weight:bold;">Your order</td>
+                  <td align="right" style="padding:0 0 10px 0;font-size:12px;line-height:16px;color:#6b6b6b;">{{ total_qty }}{% if total_qty == 1 %} item{% else %} items{% endif %}</td>
+                </tr>
+                {% for line in subtotal_line_items %}
+                <tr>
+                  <td colspan="2" style="border-top:1px solid #e8e8e8;padding:0;font-size:0;line-height:0;height:1px;">&nbsp;</td>
+                </tr>
+                <tr>
+                  <td colspan="2" style="padding:14px 0;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr valign="middle">
+                        <td width="96" style="width:96px;padding:0 16px 0 0;">
+                          {% if line.image %}
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="80" height="80" align="center" valign="middle" style="width:80px;height:80px;border:1px solid #e8e8e8;border-radius:14px;background-color:#ffffff;"><img src="{{ line.image | img_url: '176x176' }}" alt="{{ line.product.title | escape }}" width="68" style="display:block;width:68px;max-width:68px;max-height:72px;height:auto;margin:0 auto;"></td></tr></table>
+                          {% else %}
+                          <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td width="80" height="80" align="center" valign="middle" style="width:80px;height:80px;border-radius:14px;background-color:#E3F1FB;color:#0173C2;font-size:22px;font-weight:bold;">{{ line.quantity }}&times;</td></tr></table>
+                          {% endif %}
+                        </td>
+                        <td style="font-size:15px;line-height:21px;color:#111111;">
+                          <strong style="font-weight:bold;">{{ line.product.title | default: line.title }}</strong>
+                          {% if line.variant.title != blank and line.variant.title != 'Default Title' %}<br><span style="font-size:13px;color:#6b6b6b;">{{ line.variant.title }}</span>{% endif %}
+                          <br><span style="font-size:13px;color:#6b6b6b;">Qty {{ line.quantity }}</span>
+                        </td>
+                        <td align="right" style="padding-left:12px;font-size:15px;line-height:21px;color:#111111;white-space:nowrap;">
+                          {% if line.final_line_price == 0 %}
+                            <span style="color:#15803D;font-weight:bold;">Free</span>
+                            {% if line.original_line_price > 0 %}<br><span style="font-size:12px;color:#8a8a8a;text-decoration:line-through;">{{ line.original_line_price | money_without_trailing_zeros }}</span>{% endif %}
+                          {% elsif line.original_line_price != line.final_line_price %}
+                            <strong style="font-weight:bold;">{{ line.final_line_price | money_without_trailing_zeros }}</strong><br><span style="font-size:12px;color:#8a8a8a;text-decoration:line-through;">{{ line.original_line_price | money_without_trailing_zeros }}</span>
+                          {% else %}
+                            <strong style="font-weight:bold;">{{ line.final_line_price | money_without_trailing_zeros }}</strong>
+                          {% endif %}
+                        </td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+                {% endfor %}
+                <tr>
+                  <td colspan="2" style="border-top:1px solid #e8e8e8;padding:0;font-size:0;line-height:0;height:1px;">&nbsp;</td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- totals -->
+          <tr>
+            <td class="mm-pad" style="padding:14px 36px 4px 36px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr>
+                  <td style="padding:5px 0;font-size:14px;line-height:20px;color:#6b6b6b;">Subtotal</td>
+                  <td align="right" style="padding:5px 0;font-size:14px;line-height:20px;color:#111111;">{{ gross | money_without_trailing_zeros }}</td>
+                </tr>
+                {% if savings > 0 %}
+                <tr>
+                  <td style="padding:5px 0;font-size:14px;line-height:20px;color:#15803D;font-weight:bold;">{% if discount_label != blank %}{{ discount_label }}{% else %}Discount{% endif %}</td>
+                  <td align="right" style="padding:5px 0;font-size:14px;line-height:20px;color:#15803D;font-weight:bold;">&minus; {{ savings | money_without_trailing_zeros }}</td>
+                </tr>
+                {% endif %}
+                {% if requires_shipping %}
+                <tr>
+                  <td style="padding:5px 0;font-size:14px;line-height:20px;color:#6b6b6b;">Shipping{% if shipping_method.title != blank %} <span style="font-size:12px;color:#8a8a8a;">({{ shipping_method.title }})</span>{% endif %}</td>
+                  <td align="right" style="padding:5px 0;font-size:14px;line-height:20px;color:#111111;">{% if shipping_price == 0 %}<span style="color:#15803D;font-weight:bold;">Free</span>{% else %}{{ shipping_price | money_without_trailing_zeros }}{% endif %}</td>
+                </tr>
+                {% endif %}
+                {% if extra > 0 %}
+                <tr>
+                  <td style="padding:5px 0;font-size:14px;line-height:20px;color:#6b6b6b;">COD charges</td>
+                  <td align="right" style="padding:5px 0;font-size:14px;line-height:20px;color:#111111;">{{ extra | money_without_trailing_zeros }}</td>
+                </tr>
+                {% endif %}
+                {% if tax_price > 0 and taxes_included != true %}
+                <tr>
+                  <td style="padding:5px 0;font-size:14px;line-height:20px;color:#6b6b6b;">Taxes</td>
+                  <td align="right" style="padding:5px 0;font-size:14px;line-height:20px;color:#111111;">{{ tax_price | money_without_trailing_zeros }}</td>
+                </tr>
+                {% endif %}
+                <tr>
+                  <td style="padding:14px 0 4px 0;border-top:1px solid #e8e8e8;font-size:17px;line-height:24px;color:#111111;font-weight:bold;">Total</td>
+                  <td align="right" style="padding:14px 0 4px 0;border-top:1px solid #e8e8e8;font-size:22px;line-height:28px;color:#111111;font-weight:bold;">{{ total_price | money_without_trailing_zeros }}</td>
+                </tr>
+                {% if taxes_included and tax_price > 0 %}
+                <tr><td colspan="2" align="right" style="padding:0 0 4px 0;font-size:12px;line-height:16px;color:#8a8a8a;">Includes {{ tax_price | money_without_trailing_zeros }} in taxes</td></tr>
+                {% endif %}
+              </table>
+            </td>
+          </tr>
+
+          <!-- payment + delivery -->
+          <tr>
+            <td class="mm-pad" style="padding:22px 36px 6px 36px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                <tr valign="top">
+                  {% if shipping_address %}
+                  <td class="mm-col" width="50%" style="width:50%;padding:0 12px 0 0;font-size:14px;line-height:22px;color:#111111;">
+                    <div style="margin:0 0 8px 0;font-size:11px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;color:#6b6b6b;font-weight:bold;">Delivering to</div>
+                    <strong style="font-weight:bold;">{{ shipping_address.name }}</strong><br>
+                    {{ shipping_address.address1 }}{% if shipping_address.address2 != blank %}<br>{{ shipping_address.address2 }}{% endif %}<br>
+                    {{ shipping_address.city }}{% if shipping_address.province != blank %}, {{ shipping_address.province }}{% endif %} {{ shipping_address.zip }}
+                    {% if shipping_address.phone != blank %}<br><span style="color:#6b6b6b;">{{ shipping_address.phone }}</span>{% endif %}
+                  </td>
+                  {% endif %}
+                  <td class="mm-col" width="50%" style="width:50%;padding:0 0 0 {% if shipping_address %}12{% else %}0{% endif %}px;font-size:14px;line-height:22px;color:#111111;">
+                    <div style="margin:0 0 8px 0;font-size:11px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;color:#6b6b6b;font-weight:bold;">Payment</div>
+                    {% if paid > 0 and due <= 0 %}
+                      <strong style="font-weight:bold;color:#15803D;">Paid online</strong><br><span style="color:#6b6b6b;">Thank you, nothing more to pay.</span>
+                    {% elsif paid > 0 %}
+                      <strong style="font-weight:bold;">Cash on delivery</strong><br><span style="color:#6b6b6b;">{{ paid | money_without_trailing_zeros }} paid online.<br>Please pay {{ due | money_without_trailing_zeros }} when your order arrives.</span>
+                    {% elsif financial_status == 'pending' or financial_status == 'unpaid' %}
+                      <strong style="font-weight:bold;">Cash on delivery</strong><br><span style="color:#6b6b6b;">Please pay {{ total_price | money_without_trailing_zeros }} when your order arrives.</span>
+                    {% else %}
+                      <strong style="font-weight:bold;">{{ financial_status | replace: '_', ' ' | capitalize }}</strong>
+                    {% endif %}
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- what happens next -->
+          <tr>
+            <td class="mm-pad" style="padding:20px 36px 8px 36px;">
+              <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#f6f7f8;border-radius:14px;">
+                <tr>
+                  <td style="padding:20px 22px 6px 22px;font-size:11px;line-height:16px;letter-spacing:1.5px;text-transform:uppercase;color:#6b6b6b;font-weight:bold;">What happens next</td>
+                </tr>
+                <tr>
+                  <td style="padding:6px 22px 20px 22px;">
+                    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                      <tr valign="top">
+                        <td width="28" style="width:28px;padding:2px 12px 12px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" width="26" height="26" style="width:26px;height:26px;border-radius:13px;background-color:#15803D;color:#ffffff;font-size:14px;line-height:26px;font-weight:bold;">&#10003;</td></tr></table></td>
+                        <td style="padding:0 0 12px 0;font-size:14px;line-height:20px;color:#111111;"><strong style="font-weight:bold;">Order confirmed</strong><br><span style="color:#6b6b6b;">We have your order and your payment details.</span></td>
+                      </tr>
+                      <tr valign="top">
+                        <td width="28" style="width:28px;padding:2px 12px 12px 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" width="26" height="26" style="width:26px;height:26px;border-radius:13px;background-color:#ffffff;border:1px solid #cfcfcf;color:#6b6b6b;font-size:13px;line-height:24px;font-weight:bold;">2</td></tr></table></td>
+                        <td style="padding:0 0 12px 0;font-size:14px;line-height:20px;color:#111111;"><strong style="font-weight:bold;">We pack your meals</strong><br><span style="color:#6b6b6b;">Packed with care and handed to our courier partner.</span></td>
+                      </tr>
+                      <tr valign="top">
+                        <td width="28" style="width:28px;padding:2px 12px 0 0;"><table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td align="center" width="26" height="26" style="width:26px;height:26px;border-radius:13px;background-color:#ffffff;border:1px solid #cfcfcf;color:#6b6b6b;font-size:13px;line-height:24px;font-weight:bold;">3</td></tr></table></td>
+                        <td style="padding:0;font-size:14px;line-height:20px;color:#111111;"><strong style="font-weight:bold;">On the way to you</strong><br><span style="color:#6b6b6b;">You will get a tracking link by email as soon as it ships.</span></td>
+                      </tr>
+                    </table>
+                  </td>
+                </tr>
+              </table>
+            </td>
+          </tr>
+
+          <!-- help -->
+          <tr>
+            <td class="mm-pad" align="center" style="padding:22px 36px 30px 36px;font-size:14px;line-height:22px;color:#5a5a5a;">
+              Questions about your order? WhatsApp us on <a href="https://wa.me/918009900966" style="color:#0173C2;font-weight:bold;text-decoration:none;">+91 80099 00966</a>
+            </td>
+          </tr>
+
+          <!-- footer -->
+          <tr>
+            <td class="mm-pad" align="center" style="background-color:#f6f7f8;padding:22px 36px;font-size:12px;line-height:19px;color:#7a7a7a;">
+              <strong style="color:#111111;">Magic Meals</strong><br>
+              The taste of home, ready in minutes.<br>
+              <span style="color:#9a9a9a;">307, D Wing, 3rd Floor, Marathon Monte Plaza, Madan Mohan Malavia Road, Opp. Telephone Exchange, Above Achija Hotel, Mulund West, Mumbai 400080, Maharashtra, India</span>
+            </td>
+          </tr>
+
+        </table>
+
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

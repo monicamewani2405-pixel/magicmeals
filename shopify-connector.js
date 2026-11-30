@@ -175,26 +175,44 @@
     if (c.minOrderValue && ctx.subtotal < c.minOrderValue) return Promise.resolve({ ok: false, problems: ['The minimum order value is ' + money(c.minOrderValue) + '. Your cart is ' + money(ctx.subtotal) + '.'] });
     var want = wantedLines(ctx, problems);
     if (!want.lines.length && !problems.length) return Promise.resolve({ ok: false, problems: ['Your meal box is empty.'] });
-    return verifyLive(ctx, want.lines, problems).then(function (lines) {
+    // Speed: the Shopify cart is made AT THE SAME TIME as the live check (step 2 and 3 above used to run one after the other), from the pinned variant ids.
+    // The check still decides: when it finds any problem the cart is thrown away and only the check's message is shown. Nothing is opened before both agree.
+    var single = want.codes.length <= 1;
+    var wantDirect = c.directMagic === true || /[?&]direct=1(&|$|#)/.test(window.location.search + window.location.hash);
+    var cartLines = [];
+    want.lines.forEach(function (l) {
+      var p = catalog()[l.id], pin = p && p.variants && p.variants[l.pack], prod = p ? String(p.product || '').split('/').pop() : '';
+      if (pin && pin.gid && /^\d+$/.test(prod)) cartLines.push({ merchandiseId: pin.gid, productId: prod, quantity: l.qty });
+    });
+    var cartProblems = [];
+    var cartP = (!problems.length && cartLines.length === want.lines.length)
+      ? createCart(ctx, cartLines, want.codes, cartProblems).then(function (made) {
+        // the moment the cart exists the Razorpay order can be started (magic-checkout.js prepare), while the check above is still finishing
+        if (made && wantDirect && single && typeof ctx.onDirect === 'function') {
+          try { ctx.onDirect({ cartId: made.id, items: cartLines.map(function (l) { return { variantId: l.merchandiseId.split('/').pop(), productId: l.productId, quantity: l.quantity }; }) }); } catch (e) { /* the normal path below still works */ }
+        }
+        return made;
+      })
+      : Promise.resolve(null);
+    return Promise.all([verifyLive(ctx, want.lines, problems), cartP]).then(function (r) {
+      var lines = r[0], made = r[1];
       if (problems.length) return { ok: false, problems: problems };
-      return createCart(ctx, lines, want.codes, problems).then(function (made) {
-        if (!made) return { ok: false, problems: problems };
-        // Magic cart: the store's cart page, emptied first so an earlier attempt can never double the lines. The store keeps ONE discount code per
-        // visitor, so a cart holding boxes of two different sizes (two codes) stays on the plain checkout link, which carries both.
-        var single = want.codes.length <= 1;
-        var cartUrl = (c.useMagicCart !== false && single) ? magicCartUrl(lines, want.codes[0]) : '';
-        // Direct: the Razorpay Magic window opens on this page (magic-checkout.js). Same single-code limit; cartUrl / checkoutUrl stay as the fallback.
-        // Testing: opening the site with ?direct=1 in the address forces the direct window even while the config switch is off.
-        var wantDirect = c.directMagic === true || /[?&]direct=1(&|$|#)/.test(window.location.search + window.location.hash);
-        var direct = (wantDirect && single) ? {
-          cartId: made.id,
-          code: want.codes[0] || '',
-          items: lines.map(function (l) { return { variantId: l.merchandiseId.split('/').pop(), productId: l.productId, quantity: l.quantity }; }),
-          // what the cart looked like on the site: only for the owner's order email (api/_lib/ordermail.js), never used to price anything
-          summary: { lines: lines.map(function (l) { return { id: l.id, title: l.title || l.label, pack: PACK_LABEL[l.pack] || '', qty: l.quantity, price: l.unit }; }), total: ctx.subtotal, offer: ctx.autoOffer || ctx.discountCode || '', offerValue: ctx.offerValue || 0 }
-        } : null;
-        return { ok: true, checkoutUrl: made.url, cartUrl: cartUrl, direct: direct };
-      });
+      if (!made) return { ok: false, problems: cartProblems.length ? cartProblems : ['Shopify did not create the cart.'] };
+      // the live product behind every pinned variant must be the product the cart was built for
+      if (lines.some(function (l, i) { return !cartLines[i] || l.productId !== cartLines[i].productId; })) return { ok: false, problems: ['A product in Shopify changed since the catalogue was made. The site needs a catalogue refresh (python tools/shopify-sync.py).'] };
+      // Magic cart: the store's cart page, emptied first so an earlier attempt can never double the lines. The store keeps ONE discount code per
+      // visitor, so a cart holding boxes of two different sizes (two codes) stays on the plain checkout link, which carries both.
+      var cartUrl = (c.useMagicCart !== false && single) ? magicCartUrl(lines, want.codes[0]) : '';
+      // Direct: the Razorpay Magic window opens on this page (magic-checkout.js). Same single-code limit; cartUrl / checkoutUrl stay as the fallback.
+      // Testing: opening the site with ?direct=1 in the address forces the direct window even while the config switch is off.
+      var direct = (wantDirect && single) ? {
+        cartId: made.id,
+        code: want.codes[0] || '',
+        items: lines.map(function (l) { return { variantId: l.merchandiseId.split('/').pop(), productId: l.productId, quantity: l.quantity }; }),
+        // what the cart looked like on the site: only for the owner's order email (api/_lib/ordermail.js), never used to price anything
+        summary: { lines: lines.map(function (l) { return { id: l.id, title: l.title || l.label, pack: PACK_LABEL[l.pack] || '', qty: l.quantity, price: l.unit }; }), total: ctx.subtotal, offer: ctx.autoOffer || ctx.discountCode || '', offerValue: ctx.offerValue || 0 }
+      } : null;
+      return { ok: true, checkoutUrl: made.url, cartUrl: cartUrl, direct: direct };
     }).catch(function (err) {
       return { ok: false, problems: ['Could not reach Shopify (' + err.message + '). Nothing was charged. Please try again.'] };
     });

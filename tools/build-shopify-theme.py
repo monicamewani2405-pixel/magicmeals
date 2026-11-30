@@ -93,6 +93,7 @@ def build():
     title = re.search(r'<title>.*?</title>', head, re.S).group(0)
     desc = re.search(r'<meta name="description"[^>]*>', head).group(0)
     fonts = [l.strip() for l in head.split('\n') if 'fonts.g' in l]
+    fonts += [l.strip() for l in head.split('\n') if 'api.razorpay.com' in l or 'checkout.razorpay.com' in l]   # checkout: early connections to Razorpay (the store itself is the page's own address)
     icon = '<link rel="icon" type="image/png" href="' + cdn('cropped_logo.png') + '">'
     preload = []
     for m in re.finditer(r'<link rel="preload" as="image" href="([^"]+)"([^>]*)>', head):

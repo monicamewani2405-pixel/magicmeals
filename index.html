@@ -7,13 +7,17 @@
   <meta name="description" content="Authentic Indian comfort food. 100% natural, freeze-dried with zero chemical preservatives. Just add hot water. Perfect for travel, office and home.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- checkout: open the connections to Shopify and Razorpay early so pressing Checkout does not wait for them -->
+  <link rel="preconnect" href="https://1z10zd-y0.myshopify.com" crossorigin>
+  <link rel="preconnect" href="https://api.razorpay.com" crossorigin>
+  <link rel="dns-prefetch" href="https://checkout.razorpay.com">
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
   
   <!-- first hero pouch (HERO_PRODUCTS[0]): desktop gets the lossless WebP, phones the 800px WebP; the rest are decoded by heroes/switcher.js before the intro -->
   <link rel="preload" as="image" href="assets/hero/veg-biryani-front-800.webp" type="image/webp" media="(min-width: 768px)">
   <link rel="preload" as="image" href="assets/hero/veg-biryani-front-m.webp" type="image/webp" media="(max-width: 767px)">
   <link rel="icon" type="image/png" href="cropped_logo.png">
-  <link rel="stylesheet" href="style.css?v=14">
+  <link rel="stylesheet" href="style.css?v=16">
   <link rel="stylesheet" href="variants.css">
   <link rel="stylesheet" href="profile.css?v=2">
   <link rel="stylesheet" href="about.css?v=4">
@@ -328,11 +332,11 @@
   <script src="vendor/ScrollTrigger.min.js" defer></script>
   <script src="shopify-config.js" defer></script>
   <script src="shopify-catalog.js" defer></script>
-  <script src="shopify-connector.js" defer></script>
-  <script src="magic-checkout.js" defer></script>
+  <script src="shopify-connector.js?v=2" defer></script>
+  <script src="magic-checkout.js?v=4" defer></script>
   <script src="auth.js" defer></script>
   <script src="profile.js?v=2" defer></script>
-  <script src="about.js?v=1" defer></script>
+  <script src="about.js?v=2" defer></script>
   <script src="pdp/combos/combo-gallery.js" defer></script>
   <script src="pdp/pdp-data.js" defer></script>
   <script src="pdp/pdp-scene.js" defer></script>
@@ -346,7 +350,7 @@
   <script src="pack-prices.js" defer></script>
   <script src="pincode.js" defer></script>
   <script src="stock-status.js" defer></script>
-  <script src="main.js?v=17" defer></script>
+  <script src="main.js?v=19" defer></script>
   <script src="hero-products.js" defer></script>
   <script src="scenes/motion.js" defer></script>
   <script src="heroes/switcher.js?v=2" defer></script>

@@ -90,8 +90,8 @@
       '<section class="ab-hero ab-reveal" aria-labelledby="abTitle">' +
         '<div class="ab-hero-copy">' +
           '<p class="ab-eyebrow">Our story</p>' +
-          '<h1 id="abTitle" class="ab-title">Good food should always feel <span>within reach.</span></h1>' +
-          '<p class="ab-lead">Magic Meals brings together carefully selected ingredients and freeze drying to make real Indian meals that wait patiently in your bag, and are ready in minutes when you are.</p>' +
+          '<h1 id="abTitle" class="ab-title">The taste of home, <span>ready in minutes.</span></h1>' +
+          '<p class="ab-lead">Magic Meals brings together carefully selected ingredients and freeze drying to make real Indian meals that wait patiently in your bag, and taste like home whenever you are ready for them.</p>' +
           '<div class="ab-actions">' +
             '<a class="btn ab-btn" href="#shop" data-go="shop" data-cat="All">Shop all meals</a>' +
             '<a class="ab-btn-ghost" href="#byob" data-go="byob">Build your box</a>' +
