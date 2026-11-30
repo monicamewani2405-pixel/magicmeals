@@ -4,6 +4,7 @@
     python tools/upload-cooking-videos.py upload             upload each video to its Shopify product, wait until processed,
                                                              write videos/product-videos.js
     python tools/upload-cooking-videos.py upload --only rajma-masala,upma    (a test with two products)
+    python tools/upload-cooking-videos.py upload --replace --only veg-kadhai   a NEW video for a product that already has one: the old one is removed first
     python tools/upload-cooking-videos.py write              rebuild videos/product-videos.js from what is already in Shopify
 
 Reads   data/cooking-video-map.csv        product slug (= Shopify handle) -> video file inside incoming-videos/cooking-instruction/
@@ -23,6 +24,7 @@ OUT_JS = ROOT / 'videos' / 'product-videos.js'
 SHOP = '1z10zd-y0.myshopify.com'
 API = '2026-07'
 MARK = '(cooking video)'
+REPLACE = '--replace' in sys.argv
 FFBIN = Path.home() / 'AppData/Local/Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.2-full_build/bin'
 
 
@@ -127,6 +129,11 @@ def upload_one(ad, row):
     pid, title, vid = find_video(ad, slug)
     if not pid:
         print(f'  {slug}: NO such product handle in Shopify, skipped'); return None
+    if vid and REPLACE:
+        r = ad.gql('mutation($ids:[ID!]!){ fileDelete(fileIds:$ids){ deletedFileIds userErrors{ message } } }', {'ids': [vid['id']]})['fileDelete']
+        if r['userErrors']:
+            raise SystemExit(f'{slug}: could not remove the old video: {r["userErrors"]}')
+        print(f'  {slug}: old cooking video removed (replacing it with {row["file"]})'); vid = None
     if vid:
         print(f'  {slug}: already has a cooking video in Shopify ({vid["status"]}), not uploaded again'); return vid['id']
     path = SRC / row['file']

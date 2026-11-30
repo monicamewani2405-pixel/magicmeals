@@ -1,6 +1,5 @@
 /* =========================================================
-   offers/offers.css: free dessert offer ("Something sweet on us": shop 999 and above, get 1 free dessert).
-   1. the cart drawer's offer box + the FREE price on the cart line   2. the poster pop-up (offers/sweet-popup.js)
+   offers/offers.css: free Poha / Upma offer (shop 999 and above, get 1 free pouch): the cart drawer's offer box + the FREE price on the cart line.
    Colours are the :root tokens only.
    ========================================================= */
 
@@ -30,19 +29,3 @@
 .fd-sub-row[hidden] { display: none; }
 .fd-sub-row b { font-weight: 700; }
 #cartFreeAmt { color: var(--veg-green); }
-
-/* ---------- 2. poster pop-up ---------- */
-.sweet-pop { position: fixed; inset: 0; z-index: 230; display: none; align-items: center; justify-content: center; padding: 16px; background: rgb(var(--black-rgb) / 0.6); overflow-y: auto; overscroll-behavior: contain; }
-.sweet-pop.open { display: flex; }
-.sweet-pop-card { position: relative; width: min(760px, 100%); margin: auto; border-radius: var(--radius-lg); background: var(--bg); box-shadow: var(--shadow-lg); overflow: hidden; }
-.sweet-pop-img { display: block; width: 100%; height: auto; cursor: pointer; }
-.sweet-pop-close { position: absolute; top: 10px; right: 10px; z-index: 2; width: 40px; height: 40px; border: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
-.sweet-pop-close:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
-body:has(.sweet-pop.open) .whatsapp-float-btn { opacity: 0; pointer-events: none; }
-@media (max-width: 600px) {
-  .sweet-pop { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .sweet-pop.open .sweet-pop-card { animation: sweetPopIn 0.28s ease-out; }
-  @keyframes sweetPopIn { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: none; } }
-}

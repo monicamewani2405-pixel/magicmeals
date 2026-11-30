@@ -1526,6 +1526,19 @@
       // The regular (non-Jain) Desi Lunch Box from magicmeals.shop. Calories / protein = sum of the single packs (derived).
     ];
 
+    // A product drafted or archived in Shopify admin is no longer returned by Shopify: stock-status.js reports it as hidden and it disappears from the whole site
+    // (shop, home, combos, search, box builder, its own page). It comes back by itself when it is published again. Nothing is hidden if Shopify cannot be read.
+    const ALL_PRODUCTS = PRODUCTS.slice();
+    function applyHiddenProducts() {
+      const st = window.MMStock;
+      if (!st || !st.hidden) return false;
+      const keep = ALL_PRODUCTS.filter(p => !st.hidden(p.id));
+      if (keep.length === PRODUCTS.length && keep.every((p, i) => p === PRODUCTS[i])) return false;
+      PRODUCTS.length = 0; keep.forEach(p => PRODUCTS.push(p));
+      return true;
+    }
+    applyHiddenProducts();
+
     const CATEGORIES = ['Rice', 'Meals', 'Breakfast', 'Dals', 'Soups', 'Desserts', 'Combos', 'All'];
 
     // Customer reviews: the five testimonials published on the home page of magicmeals.shop (copied word for word on 2026-11-28).
@@ -1645,40 +1658,53 @@
       }, 0);
     }
 
-    // ---- Free dessert offer (poster "Something sweet on us"; config: SHOPIFY_CONFIG.freeDessert; styles: offers/offers.css)
-    // Cart of `threshold` or more (full prices, dessert included) -> one Single dessert pouch is free: the CHEAPEST one in the cart (Shopify's Buy X get Y
-    // takes the cheapest too, so the site and the store always agree). No dessert in the cart yet -> the drawer offers the choice. Off when a Build-Your-Own-Box
-    // is in the cart (its own discount; the store keeps one code per visitor).
-    const FREE_DESSERT = Object.assign({ enabled: false, threshold: 999, code: '', ids: [] }, (window.SHOPIFY_CONFIG || {}).freeDessert || {});
-    function freeDessertState() {
+    // ---- Free breakfast offer (config: SHOPIFY_CONFIG.freeOffer; styles: offers/offers.css)
+    // Cart of `threshold` or more (full prices, the free pouch counted) -> ONE Single pouch of Poha or Upma is free. Which pair is offered depends on what is in the cart:
+    // only Jain dishes -> Jain Poha / Jain Upma; anything else -> Kanda Poha / Upma. The free pouch is the CHEAPEST of the four singles in the cart (Shopify's Buy X get Y
+    // takes the cheapest too, so the site and the store always agree). None in the cart yet -> the drawer offers the choice. Off when a Build-Your-Own-Box is in the
+    // cart (its own discount; the store keeps one code per visitor).
+    const FREE_OFFER = Object.assign({ enabled: false, threshold: 999, code: '', regular: [], jain: [] }, (window.SHOPIFY_CONFIG || {}).freeOffer || {});
+    const FREE_OFFER_IDS = FREE_OFFER.regular.concat(FREE_OFFER.jain);
+    // Jain cart = every dish in it is Jain-friendly. The Poha/Upma pouches themselves are not judged (so a chosen free pouch never flips the pair); a cart that holds only
+    // those pouches is judged by them.
+    function cartIsJain() {
+      const ids = Object.keys(State.cart).filter(k => (State.cart[k] || 0) > 0 && !k.startsWith('BYOB')).map(k => k.split('|')[0]);
+      const dishes = ids.filter(id => !FREE_OFFER_IDS.includes(id));
+      const judged = (dishes.length ? dishes : ids).map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean);
+      return judged.length > 0 && judged.every(p => p.jain);
+    }
+    function freeOfferState() {
       const gross = getCartSubtotal();
       const hasBox = Object.keys(State.cart).some(k => k.startsWith('BYOB'));
-      const out = { active: !!(FREE_DESSERT.enabled && FREE_DESSERT.code) && !hasBox, gross, reached: false, missing: Math.max(0, FREE_DESSERT.threshold - gross), key: null, value: 0, payable: gross };
+      const jain = cartIsJain();
+      const out = { active: !!(FREE_OFFER.enabled && FREE_OFFER.code) && !hasBox, gross, jain, ids: jain ? FREE_OFFER.jain : FREE_OFFER.regular, reached: false, missing: Math.max(0, FREE_OFFER.threshold - gross), key: null, value: 0, payable: gross };
       if (!out.active) return out;
-      out.reached = gross >= FREE_DESSERT.threshold;
+      out.reached = gross >= FREE_OFFER.threshold;
       if (!out.reached) return out;
-      FREE_DESSERT.ids.forEach(id => {
+      FREE_OFFER_IDS.forEach(id => {
         const p = PRODUCTS.find(x => x.id === id);
         if (p && (State.cart[id + '|1'] || 0) > 0 && (!out.key || calcPrice(p, '1') < out.value)) { out.key = id + '|1'; out.value = calcPrice(p, '1'); }
       });
       out.payable = gross - out.value;
       return out;
     }
-    function getCartPayable() { return freeDessertState().payable; }
-    window.MMOffer = { unlocked: () => { const s = freeDessertState(); return s.reached; } };   // offers/sweet-popup.js stops showing the poster once it is unlocked
+    function getCartPayable() { return freeOfferState().payable; }
+    window.MMOffer = { unlocked: () => freeOfferState().reached };
 
-    function renderFreeDessertBox(fd) {
-      const box = document.getElementById('freeDessertBox');
+    function renderFreeOfferBox(fd) {
+      const box = document.getElementById('freeOfferBox');
       if (!box) return;
       if (!fd.active || fd.gross <= 0) { box.hidden = true; box.innerHTML = ''; return; }
       box.hidden = false;
+      const kind = fd.jain ? 'Jain Poha or Upma' : 'Poha or Upma';
       if (!fd.reached) {
-        const pct = Math.min(100, Math.round(fd.gross / FREE_DESSERT.threshold * 100));
-        box.innerHTML = `<div class="fd-head"><span>🍨 Add <b>${formatINR(fd.missing)}</b> more to get a <b>FREE dessert</b></span></div><div class="fd-track"><div class="fd-fill" style="width:${pct}%"></div></div>`;
+        const pct = Math.min(100, Math.round(fd.gross / FREE_OFFER.threshold * 100));
+        box.innerHTML = `<div class="fd-head"><span>🥣 Add <b>${formatINR(fd.missing)}</b> more to get a <b>FREE ${kind}</b></span></div><div class="fd-track"><div class="fd-fill" style="width:${pct}%"></div></div>`;
       } else {
-        // unlocked: ALL desserts are always offered. None in the cart -> "FREE · Add"; one is the free one -> it is ticked and the others say "Switch".
+        // unlocked: the pair for this cart is always offered. None in the cart -> "FREE · Add"; one is the free one -> it is ticked and the other says "Switch".
         const cur = fd.key ? fd.key.split('|')[0] : null;
-        const opts = FREE_DESSERT.ids.map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean).map(p => {
+        const shown = fd.ids.slice(); if (cur && !shown.includes(cur)) shown.push(cur);     // a pouch already in the cart stays visible even if it is from the other pair
+        const opts = shown.map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean).map(p => {
           const out = window.MMStock && window.MMStock.packSoldOut(p.id, '1');
           const isFree = p.id === cur;
           const go = out ? '' : isFree ? '✓ FREE' : cur ? 'FREE · Switch' : 'FREE · Add';
@@ -1688,14 +1714,15 @@
             <span class="fd-pick-go"><s>${formatINR(calcPrice(p, '1'))}</s>${go}</span>
           </button>`;
         }).join('');
-        const head = cur ? `🎉 <b>FREE dessert</b> unlocked! <b>${PRODUCTS.find(x => x.id === cur).title}</b> is on us: <b>${formatINR(fd.value)}</b> off. Want a different one? Switch below.` : `🎁 You unlocked a <b>FREE dessert</b>! Choose one:`;
+        const head = cur ? `🎉 <b>FREE ${kind}</b> unlocked! <b>${PRODUCTS.find(x => x.id === cur).title}</b> is on us: <b>${formatINR(fd.value)}</b> off. Want the other one? Switch below.` : `🎁 You unlocked a <b>FREE ${kind}</b>! Choose one:`;
         box.innerHTML = `<div class="fd-head"><span>${head}</span></div><div class="fd-track"><div class="fd-fill" style="width:100%"></div></div><div class="fd-list" style="margin-top:10px">${opts}</div>`;
       }
     }
 
-    // Free dessert: add the chosen one; if another dessert is already the free one, it is swapped (one unit of it is replaced), never doubled.
-    function chooseFreeDessert(id) {
-      const fd = freeDessertState();
+    // Free pouch: add the chosen one; if another one is already the free one, it is swapped (one unit of it is replaced), never doubled.
+    function chooseFreeItem(id) {
+      const fd = freeOfferState();
+      if (!FREE_OFFER_IDS.includes(id)) return;
       if (window.MMStock && window.MMStock.packSoldOut(id, '1')) { showToast('Sorry, this one is sold out right now.'); return; }
       const key = id + '|1';
       if (fd.key && fd.key !== key) {
@@ -2306,7 +2333,6 @@
 
                 <div class="pdp-hiw-perks">
                   <span>🌿 Zero Preservatives</span>
-                  <span>✈️ Travel-Ready Bowl Included</span>
                 </div>
               </div>
             </div>
@@ -2801,7 +2827,7 @@
 
     function renderCartDrawer() {
       const totalCount = getCartTotalCount();
-      const fd = freeDessertState();
+      const fd = freeOfferState();
       const subtotal = fd.payable;
       const freeShipThreshold = 499;
       const leftForFreeShip = Math.max(0, freeShipThreshold - subtotal);
@@ -2891,7 +2917,7 @@
       $('#cartFreeRow').hidden = !showFree;
       $('#cartSubtotalLabel').textContent = showFree ? 'Total' : 'Subtotal';
       if (showFree) { $('#cartGrossAmt').textContent = formatINR(fd.gross); $('#cartFreeAmt').textContent = '−' + formatINR(fd.value); }
-      renderFreeDessertBox(fd);
+      renderFreeOfferBox(fd);
     }
 
     function navigateTo(view, productId = null, category = null) {
@@ -3296,9 +3322,9 @@
       }
 
       
-      if (target.dataset.fdAdd) {          // cart drawer: "choose your free dessert"
-        chooseFreeDessert(target.dataset.fdAdd);
-        showToast('Free dessert added to your meal box');
+      if (target.dataset.fdAdd) {          // cart drawer: "choose your free Poha / Upma"
+        chooseFreeItem(target.dataset.fdAdd);
+        showToast('Free pouch added to your meal box');
         return;
       }
 
@@ -3633,8 +3659,8 @@
           byobBundles: State.byobBundles,
           getProduct: id => PRODUCTS.find(x => x.id === id),
           calcPrice,
-          subtotal: getCartPayable(),                                   // after the free dessert: shopify-connector.js compares it with Shopify's own total
-          discountCode: freeDessertState().value > 0 ? FREE_DESSERT.code : ''
+          subtotal: getCartPayable(),                                   // after the free pouch: shopify-connector.js compares it with Shopify's own total
+          discountCode: freeOfferState().value > 0 ? FREE_OFFER.code : ''
         });
         if (result.ok) {
           // Preferred: the Razorpay Magic window opens right here. If it cannot open, fall through to the store's cart page / plain checkout.
@@ -3752,9 +3778,13 @@
       navigateTo('home');
     }
 
+    function dropHiddenFromCart() {                // a saved cart can hold a dish that was drafted since
+      Object.keys(State.cart).forEach(k => { if (!k.startsWith('BYOB') && !PRODUCTS.some(p => p.id === k.split('|')[0])) delete State.cart[k]; });
+    }
+    dropHiddenFromCart();
     initRoute();
     window.addEventListener('hashchange', initRoute);
-    if (window.MMStock) window.MMStock.onChange(() => { renderApp(); renderCartDrawer(); });   // stock-status.js: a dish sold out (or back) since the page loaded
+    if (window.MMStock) window.MMStock.onChange(() => { applyHiddenProducts(); dropHiddenFromCart(); renderApp(); renderCartDrawer(); });   // stock-status.js: a dish sold out (or back) since the page loaded
     
       // Auth modal (open/close, tabs, forms, profile) lives in auth.js
 

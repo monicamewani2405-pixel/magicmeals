@@ -1,7 +1,8 @@
 """Scenario test for the sold-out rules (stock-status.js), with Shopify's stock answer MOCKED so every case can be tried. Run: python tools/soldout-scenarios.py
 Target product: rajma-masala (a normal in-stock dish). Rules under test:
   stock above zero -> never blurred / always addable;  Single out (unavailable OR zero stock with "sell when out of stock" on) -> whole product sold out, all packs;
-  only a bigger pack out -> only that pack disabled;  Shopify unreachable -> nothing blurred;  stock back -> blur removed without a reload."""
+  ONLY the Single's stock counts for the packs: Single stock >=3 -> Pack of 3 on, >=5 -> Pack of 5 on, >=7 -> Pack of 7 on, below that that pack is off; the packs' own stock is ignored;
+  token without the inventory scope -> packs follow the Single's availability;  Shopify unreachable -> nothing blurred;  stock back -> blur removed without a reload."""
 import functools, json, os, re, threading
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import sync_playwright
@@ -13,7 +14,7 @@ class Q(SimpleHTTPRequestHandler):
 srv = ThreadingHTTPServer(('127.0.0.1', 8130), functools.partial(Q, directory=ROOT)); threading.Thread(target=srv.serve_forever, daemon=True).start()
 BASE = 'http://127.0.0.1:8130/index.html'
 
-def answer(state):
+def answer(state, qty=None, with_qty=False):
     """state: dict pack -> (availableForSale, currentlyNotInStock) for the target; 'product_off' for product-level unavailable; everything else in stock."""
     nodes = []
     for h, p in cat.items():
@@ -21,17 +22,22 @@ def answer(state):
         for pack, v in p['variants'].items():
             a, n = (True, False)
             if h == T and pack in state: a, n = state[pack]
-            vs.append({'id': v['gid'], 'availableForSale': a, 'currentlyNotInStock': n})
+            node = {'id': v['gid'], 'availableForSale': a, 'currentlyNotInStock': n}
+            if with_qty and qty is not None: node['quantityAvailable'] = qty if (h == T and pack == '1') else 100   # the Single's stock under test; every other variant has plenty
+            vs.append(node)
         avail = any(v['availableForSale'] for v in vs)
         nodes.append({'handle': h, 'availableForSale': avail, 'variants': {'nodes': vs}})
     return {'data': {'products': {'pageInfo': {'hasNextPage': False, 'endCursor': None}, 'nodes': nodes}}}
 
-current = {'mode': 'ok', 'state': {}}
+current = {'mode': 'ok', 'state': {}, 'qty': None}
 def handler(route):
     body = route.request.post_data or ''
     if 'pageInfo' not in body: return route.continue_()
     if current['mode'] == 'fail': return route.fulfill(status=500, body='{}')
-    route.fulfill(status=200, content_type='application/json', body=json.dumps(answer(current['state'])))
+    asks_qty = 'quantityAvailable' in body
+    if asks_qty and current['mode'] == 'noscope':       # a token without "Read product inventory": Shopify refuses that field
+        return route.fulfill(status=200, content_type='application/json', body=json.dumps({'errors': [{'message': 'Access denied for quantityAvailable field', 'extensions': {'code': 'ACCESS_DENIED'}}], 'data': None}))
+    route.fulfill(status=200, content_type='application/json', body=json.dumps(answer(current['state'], current['qty'], asks_qty)))
 
 OUT, IN = (False, False), (True, False)         # unavailable / available with stock
 ZERO_SELLING = (True, True)                     # zero stock but "sell when out of stock" is on
@@ -73,16 +79,30 @@ with sync_playwright() as pw:
     current.update(mode='ok', state={'1': ZERO_SELLING}); ctx, pg = fresh(); shop, pdp = look(pg)
     check('only Single at zero (packs still have stock): every pack is sold out', shop['blurred'] and all(pdp['packsDisabled'].values()), str(pdp['packsDisabled'])); ctx.close()
 
-    # 4. a bigger pack out, Single in stock: only that pack
+    # 4. the packs' OWN stock is irrelevant: Pack of 3/5/7 at zero or unavailable while the Single has plenty -> still on sale
     for pack in ('3', '5', '7'):
-        current.update(mode='ok', state={pack: OUT}); ctx, pg = fresh(); shop, pdp = look(pg)
-        only = [p for p, d in pdp['packsDisabled'].items() if d]
-        check(f'Pack of {pack} out, Single in stock: product NOT sold out, only Pack of {pack} disabled', not shop['blurred'] and shop['canAdd'] and not pdp['soldClass'] and not pdp['addDisabled'] and only == [pack], str(pdp['packsDisabled']))
-        if pack == '3':
-            n = pg.evaluate("Object.keys(State.cart).length"); pg.evaluate(f"modifyCart('{T}|3', 1)")
-            ok3 = pg.evaluate("Object.keys(State.cart).length") == n; pg.evaluate(f"modifyCart('{T}|1', 1)")
-            check('Pack of 3 out: Pack of 3 cannot be added, Single still can', ok3 and pg.evaluate("Object.keys(State.cart).length") == n + 1)
+        for mode, st in (('qty', {pack: OUT}), ('qty', {pack: ZERO_SELLING})):
+            current.update(mode='ok', state=st, qty=50); ctx, pg = fresh(); shop, pdp = look(pg)
+            check(f'Pack of {pack} variant at zero, Single stock 50: nothing disabled (the pack stock is ignored)', not shop['blurred'] and shop['canAdd'] and not pdp['soldClass'] and not any(pdp['packsDisabled'].values()) and len(pdp['packsDisabled']) >= 4, str(pdp['packsDisabled']))
+            ctx.close()
+
+    # 4b. the Single's stock decides each pack: >=3 -> 3, >=5 -> 5, >=7 -> 7
+    for q, expect_off in ((0, ['1', '3', '5', '7']), (1, ['3', '5', '7']), (2, ['3', '5', '7']), (3, ['5', '7']), (4, ['5', '7']), (5, ['7']), (6, ['7']), (7, []), (200, [])):
+        current.update(mode='ok', state={'3': OUT, '5': OUT, '7': OUT}, qty=q); ctx, pg = fresh(); shop, pdp = look(pg)
+        off = sorted(p for p, d in pdp['packsDisabled'].items() if d)
+        check(f'Single stock {q}: packs off = {expect_off or "none"}', off == sorted(expect_off) and (shop['blurred'] == (q == 0)), str(pdp['packsDisabled']))
+        if q == 4:
+            n = pg.evaluate("Object.keys(State.cart).length"); pg.evaluate(f"modifyCart('{T}|5', 1)")
+            ok5 = pg.evaluate("Object.keys(State.cart).length") == n; pg.evaluate(f"modifyCart('{T}|3', 1)")
+            check('Single stock 4: Pack of 5 cannot be added, Pack of 3 can', ok5 and pg.evaluate("Object.keys(State.cart).length") == n + 1)
         ctx.close()
+
+    # 4c. token without the inventory scope (stock number unknown): packs follow the Single only
+    current.update(mode='noscope', state={'3': OUT, '5': OUT, '7': OUT}, qty=None); ctx, pg = fresh(); shop, pdp = look(pg)
+    check('no stock scope, Single available: every pack on (pack variants ignored)', not shop['blurred'] and not any(pdp['packsDisabled'].values()), str(pdp['packsDisabled'])); ctx.close()
+    current.update(mode='noscope', state={'1': OUT}, qty=None); ctx, pg = fresh(); shop, pdp = look(pg)
+    check('no stock scope, Single out: whole product and every pack sold out', shop['blurred'] and all(pdp['packsDisabled'].values()), str(pdp['packsDisabled'])); ctx.close()
+    current.update(qty=None)
 
     # 5. Shopify unreachable: nothing is blurred
     current.update(mode='fail', state={}); ctx, pg = fresh(); shop, pdp = look(pg)
