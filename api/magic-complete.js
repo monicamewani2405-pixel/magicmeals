@@ -1,11 +1,11 @@
 /* api/magic-complete.js: Vercel serverless function. POST /api/magic-complete
    { paymentId: "pay_...", orderId: "order_...", summary?: { lines: [{ title, pack, qty }], total, offer } }  ->  { ok: true, orderName, statusUrl }
    Called by the browser right after Razorpay confirms a payment: Razorpay then creates the order in Shopify and returns its status page.
-   Then the OWNER gets an email about the order (api/_lib/ordermail.js, same SMTP settings as the brochure form). That email can never fail or delay the order. */
+   Then the OWNER gets an email about the order and the CUSTOMER a confirmation (api/_lib/ordermail.js, same SMTP settings as the brochure form). Those emails can never fail or delay the order. */
 'use strict';
 const { send, clientIp, guard, body, limited } = require('./_lib/http');
 const rzp = require('./_lib/razorpay');
-const { notifyOwner } = require('./_lib/ordermail');
+const { notifyOwner, notifyCustomer } = require('./_lib/ordermail');
 
 const RATE_MAX = 40, RATE_WINDOW_MS = 10 * 60 * 1000;
 const hits = new Map();
@@ -34,9 +34,11 @@ module.exports = async function handler(req, res) {
   if (wait) return limited(res, wait);
   try {
     const r = await rzp.call('/1cc/shopify/complete', { razorpay_payment_id: b.paymentId, razorpay_order_id: b.orderId });
-    // the owner's copy: waits at most 9 s (a serverless function is frozen once it answers), and whatever happens the customer still gets the normal answer
+    // the owner's copy and the customer's confirmation: sent together, wait at most 9 s (a serverless function is frozen once it answers),
+    // and whatever happens the customer still gets the normal answer
+    const mail = { orderName: String(r.order_id || ''), paymentId: b.paymentId, razorpayOrderId: b.orderId, summary: b.summary, razorpay: r };
     await Promise.race([
-      notifyOwner({ orderName: String(r.order_id || ''), paymentId: b.paymentId, razorpayOrderId: b.orderId, summary: b.summary, razorpay: r }),
+      Promise.all([notifyOwner(mail), notifyCustomer(mail)]),
       new Promise(resolve => setTimeout(resolve, 9000))
     ]).catch(() => null);
     return send(res, 200, { ok: true, orderName: String(r.order_id || ''), statusUrl: safeStatusUrl(r.order_status_url) });

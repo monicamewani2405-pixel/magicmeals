@@ -274,23 +274,9 @@ def patch_js(name, text):
         text = patch(text, "fetch('/api/pincode?pin=' + encodeURIComponent(pin), { headers: { Accept: 'application/json' } })",
                      "Promise.reject(new Error('no courier lookup in the Shopify theme'))", 'pincode')
     elif name == 'brochure/brochure.js':
-        a = text.index('    fetch(ENDPOINT, {')
-        b = text.index('  // ---- build the tab and the dialog')
-        text = text[:a] + '''    // Shopify theme: the details go through the store's own contact form (hidden in the page), which emails them to the store
-    var sf = document.getElementById('mmBrochureShopifyForm');
-    if (!sf) { clearTimeout(timer); statusEl.textContent = FAIL_MSG; resetButton(); return; }
-    var nm = fields.name.value.trim(), em = fields.email.value.trim(), ph = normPhone(fields.phone.value.trim());
-    sf.querySelector('[name="contact[name]"]').value = nm;
-    sf.querySelector('[name="contact[email]"]').value = em;
-    sf.querySelector('[name="contact[phone]"]').value = ph;
-    sf.querySelector('[name="contact[body]"]').value = 'Brochure download request\\nName: ' + nm + '\\nEmail: ' + em + '\\nPhone: ' + ph;
-    if (fields.website.value) { clearTimeout(timer); sending = false; success(); return; }      // honeypot filled: pretend it worked, send nothing
-    fetch(sf.getAttribute('action'), { method: 'POST', body: new FormData(sf), credentials: 'same-origin', signal: ctl ? ctl.signal : undefined })
-      .then(function (r) { clearTimeout(timer); if (r.ok) { sending = false; success(); } else { statusEl.textContent = FAIL_MSG; resetButton(); } })
-      .catch(function () { clearTimeout(timer); statusEl.textContent = FAIL_MSG; resetButton(); });
-  }
-
-''' + text[b:]
+        # Shopify theme: the details go to the same Vercel service as the sign-in (api/brochure.js emails them through the SMTP settings; CORS allows the store).
+        # The store's own /contact form refused scripted posts (403), so that route is not used.
+        text = patch(text, "var ENDPOINT = '/api/brochure';", "var ENDPOINT = String(window.MM_API_BASE || '').replace(/\/$/, '') + '/api/brochure';", 'brochure endpoint')
         text = patch(text, "var PDF_URL = 'assets/brochure/Magic-Meals-Brochure.pdf';", "var PDF_URL = window.MMA ? window.MMA('assets/brochure/Magic-Meals-Brochure.pdf') : 'assets/brochure/Magic-Meals-Brochure.pdf';", 'pdf')
     return text
 

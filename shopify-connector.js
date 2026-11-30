@@ -119,7 +119,7 @@
         if (singleNode && (!singleNode.availableForSale || singleNode.currentlyNotInStock)) { problems.push(name + ' is out of stock.'); return; }
         var price = parseFloat(variant.price.amount);
         if (Math.abs(price - l.unit) > 0.5) { problems.push(name + ': price differs. The site shows ' + money(l.unit) + ' but Shopify charges ' + money(price) + '.'); return; }
-        out.push({ merchandiseId: variant.id, productId: String(prod.id).split('/').pop(), quantity: l.qty, sku: variant.sku, label: name });
+        out.push({ merchandiseId: variant.id, productId: String(prod.id).split('/').pop(), quantity: l.qty, sku: variant.sku, label: name, id: l.id, title: l.label, pack: l.pack, unit: price });
       });
       return out;
     });
@@ -191,7 +191,7 @@
           code: want.codes[0] || '',
           items: lines.map(function (l) { return { variantId: l.merchandiseId.split('/').pop(), productId: l.productId, quantity: l.quantity }; }),
           // what the cart looked like on the site: only for the owner's order email (api/_lib/ordermail.js), never used to price anything
-          summary: { lines: lines.map(function (l) { return { title: l.label, pack: PACK_LABEL[l.pack] || '', qty: l.quantity }; }), total: ctx.subtotal, offer: ctx.autoOffer || ctx.discountCode || '' }
+          summary: { lines: lines.map(function (l) { return { id: l.id, title: l.title || l.label, pack: PACK_LABEL[l.pack] || '', qty: l.quantity, price: l.unit }; }), total: ctx.subtotal, offer: ctx.autoOffer || ctx.discountCode || '', offerValue: ctx.offerValue || 0 }
         } : null;
         return { ok: true, checkoutUrl: made.url, cartUrl: cartUrl, direct: direct };
       });

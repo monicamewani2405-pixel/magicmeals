@@ -39,14 +39,18 @@ with sync_playwright() as pw:
         real = 'https://1z10zd-y0.myshopify.com' + urllib.parse.urlparse(r.url).path
         route.fulfill(response=route.fetch(url=real, method=r.method, headers=r.headers, post_data=r.post_data))
     ctx.route(re.compile(r'https?://127\.0\.0\.1:8132/api/.*'), storefront)
-    ctx.route('**/contact', lambda route: (posted.append(route.request.post_data or ''), route.fulfill(status=200, body='ok')))
+    def brochure_api(route, request=None):      # the Vercel service's brochure endpoint (answers like the real one, CORS included); nothing reaches the real service
+        r = route.request; hdr = {'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type', 'access-control-allow-methods': 'POST, OPTIONS'}
+        if r.method == 'OPTIONS': return route.fulfill(status=204, headers=hdr)
+        posted.append(r.post_data or ''); route.fulfill(status=200, headers=hdr, content_type='application/json', body='{"ok":true}')
+    ctx.route('**/api/brochure', brochure_api)
     def scroll(pg_, step=700):
         hh = pg_.evaluate('document.documentElement.scrollHeight'); y = 0
         while y < hh: pg_.evaluate(f'window.scrollTo(0,{y})'); pg_.wait_for_timeout(90); y += step; hh = max(hh, pg_.evaluate('document.documentElement.scrollHeight'))
         pg_.evaluate('window.scrollTo(0,0)')
     print(f'=== {which}')
     for name, hash_ in [('home', '#home'), ('shop', '#shop'), ('build your own box', '#byob'), ('single product (3D pouch)', '#p-rajma-masala'), ('jain product', '#p-jain-pav-bhaji'),
-                        ('combo', '#p-comfort-combo-rajma-masala-jeera-rice-gajar-halwa'), ('policy page', '#delivery-policy')]:
+                        ('combo', '#p-comfort-combo-rajma-masala-jeera-rice-gajar-halwa'), ('policy page', '#delivery-policy'), ('about us page', '#about')]:
         pg.goto(f'{BASE}{hash_}'); pg.wait_for_selector('#app, main', timeout=25000); pg.wait_for_timeout(2200); scroll(pg); pg.wait_for_timeout(800)
         broken = pg.evaluate("[...document.images].filter(i => i.complete && i.naturalWidth === 0 && i.currentSrc).map(i => i.currentSrc.slice(-70))")
         check(f'{name}: renders, no broken pictures', pg.locator('#app').inner_text() != '' and not broken, str(broken[:3]))
@@ -65,11 +69,11 @@ with sync_playwright() as pw:
     except Exception: pass
     check('account icon opens the own sign-in window, not Shopify /account', pg.locator('#authModalBackdrop.open').count() == 1 and not nav, str(nav[:1]))
     pg.keyboard.press('Escape')
-    # brochure form -> Shopify contact form
+    # brochure form -> Vercel service (/api/brochure; the download itself is tested by tools/theme-brochure-check.py)
     pg.goto(f'{BASE}#home'); pg.wait_for_selector('.bro-tab', timeout=15000); pg.locator('.bro-tab').click(); pg.wait_for_timeout(600)
     pg.fill('#broname', 'Test Person'); pg.fill('#broemail', 'test@example.com'); pg.fill('#brophone', '9876543210')
     pg.locator('.bro-dialog button[type=submit]').click(); pg.wait_for_timeout(2500)
-    check('brochure form posts to the Shopify contact form and shows success', len(posted) == 1 and 'contact%5Bemail%5D' in posted[0] or ('contact[email]' in (posted[0] if posted else '')), (posted[0][:90] if posted else 'nothing posted'))
+    check('brochure form posts the lead to the Vercel service (/api/brochure) and shows success', len(posted) == 1 and '"email":"test@example.com"' in posted[0].replace(' ', ''), (posted[0][:90] if posted else 'nothing posted'))
     # pincode check without a server
     pg.goto(f'{BASE}#p-rajma-masala'); pg.wait_for_selector('#pincodeInput'); pg.fill('#pincodeInput', '400001'); pg.click('#checkPincodeBtn'); pg.wait_for_timeout(2500)
     check('pincode check answers from the zone estimate', 'Estimated delivery' in pg.locator('#pincodeResult').inner_text() or 'delivery' in pg.locator('#pincodeResult').inner_text().lower(), pg.locator('#pincodeResult').inner_text()[:70])

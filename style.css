@@ -1919,10 +1919,23 @@
       gap: 14px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
-      padding-bottom: 12px;
-      scrollbar-width: none;
+      padding-bottom: 14px;
+      scrollbar-width: thin;
+      scrollbar-color: var(--brand-primary) var(--bg-alt);
     }
-    .reviews-scroll::-webkit-scrollbar { display: none; }
+    .reviews-scroll:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 4px; border-radius: var(--radius-md); }
+    .reviews-scroll::-webkit-scrollbar { height: 8px; }
+    .reviews-scroll::-webkit-scrollbar-track { background: var(--bg-alt); border-radius: var(--radius-full); }
+    .reviews-scroll::-webkit-scrollbar-thumb { background: var(--brand-primary); border-radius: var(--radius-full); }
+    .reviews-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .reviews-nav { display: flex; gap: 8px; flex: none; }
+    .reviews-arrow {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%;
+      border: 1px solid var(--border); background: var(--white); color: var(--text); cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+    .reviews-arrow:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+    .reviews-arrow:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
     .review-card {
       flex: 0 0 84%;
       scroll-snap-align: start;
@@ -3843,3 +3856,93 @@ body[data-view="home"] .homepage-sheet {
 /* footer: contact + social columns */
 .footer-contact address { font-style: normal; color: var(--border); line-height: 1.6; }
 .footer-social { flex-direction: row; flex-wrap: wrap; gap: 6px 16px; margin-top: 14px; }
+
+/* ── Jain Only switch (shop filter row): a real on/off toggle, same size and type as the category pills beside it ── */
+.jain-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  min-height: 34px;
+  padding: 0 2px 0 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.jain-switch-label { transition: color 0.2s ease; }
+.jain-switch-track {
+  position: relative;
+  width: 38px;
+  height: 22px;
+  border-radius: var(--radius-full);
+  background: var(--border);
+  transition: background-color 0.2s ease;
+  flex-shrink: 0;
+}
+.jain-switch-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--white);
+  box-shadow: 0 1px 3px rgb(var(--black-rgb) / 0.25);
+  transition: transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.jain-switch:hover .jain-switch-track { background: var(--text-muted); }
+.jain-switch.is-on .jain-switch-label { color: var(--veg-green); }
+.jain-switch.is-on .jain-switch-track,
+.jain-switch.is-on:hover .jain-switch-track { background: var(--veg-green); }
+.jain-switch.is-on .jain-switch-knob { transform: translateX(16px); }
+.jain-switch:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 4px; border-radius: var(--radius-full); }
+@media (prefers-reduced-motion: reduce) {
+  .jain-switch-track, .jain-switch-knob, .jain-switch-label { transition: none; }
+}
+.jain-switch-divider { width: 1px; height: 20px; background: var(--border); flex-shrink: 0; align-self: center; }
+
+/* BYOB: the dish column may be narrower than its category row, so that row scrolls sideways inside it instead of stretching the whole column past the screen */
+.byob-pantry-col { min-width: 0; }
+
+/* ── Thank-you page after a payment (magic-checkout.js): full-screen, Magic Meals logo, order number, the items ── */
+body.thanks-open { overflow: hidden; }
+.thanks-page { position: fixed; inset: 0; z-index: 400; overflow-y: auto; background: var(--bg-alt); display: flex; justify-content: center; align-items: flex-start; padding: 28px 16px calc(28px + env(safe-area-inset-bottom, 0px)); font-family: var(--font-body); color: var(--text); }
+.thanks-card { width: min(560px, 100%); margin: auto; background: var(--bg); border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); padding: 28px 28px 24px; text-align: center; border-top: 5px solid var(--brand-primary); }
+.thanks-logo { display: block; height: 54px; width: auto; margin: 0 auto 18px; }
+.thanks-tick { width: 64px; height: 64px; margin: 4px auto 14px; border-radius: 50%; background: var(--veg-green); color: var(--white); display: grid; place-items: center; }
+.thanks-tick svg { width: 34px; height: 34px; }
+.thanks-title { font-family: var(--font-heading); font-size: 28px; line-height: 1.2; margin: 0 0 12px; color: var(--text); }
+.thanks-order { display: inline-flex; align-items: center; gap: 8px; margin: 0 auto 14px; padding: 7px 16px; border-radius: var(--radius-full); background: var(--brand-primary-tint); color: var(--brand-primary-dark); font-size: 14px; }
+.thanks-order span { color: var(--text-muted); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 12px; }
+.thanks-order b { font-size: 17px; }
+.thanks-lead { margin: 0 auto 20px; max-width: 420px; font-size: 15px; line-height: 1.6; color: var(--text-muted); }
+.thanks-sum { text-align: left; border: 1px solid var(--border); border-radius: 16px; padding: 6px 16px 12px; margin: 0 0 20px; }
+.thanks-sum-head { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); padding: 10px 0 6px; }
+.thanks-line { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+.thanks-line-name small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 1px; }
+.thanks-line-qty { color: var(--text-muted); font-size: 13px; }
+.thanks-line-amt { font-weight: 700; min-width: 64px; text-align: right; }
+.thanks-line-off { grid-template-columns: 1fr auto; color: var(--veg-green); font-weight: 600; }
+.thanks-total { grid-template-columns: 1fr auto; font-size: 17px; font-weight: 800; border-top: 2px solid var(--border); }
+.thanks-note { margin: 8px 0 0; font-size: 12px; color: var(--text-muted); }
+.thanks-actions { display: grid; gap: 10px; margin-bottom: 16px; }
+.thanks-btn { display: flex; align-items: center; justify-content: center; min-height: 48px; text-align: center; text-decoration: none; }
+.thanks-card:focus { outline: none; }
+body.thanks-open .whatsapp-float-btn { display: none; }
+.thanks-btn-alt { appearance: none; border: 1px solid var(--border); background: var(--bg); color: var(--text); font: inherit; font-weight: 700; padding: 12px 20px; border-radius: var(--radius-full); cursor: pointer; transition: border-color 0.2s ease, color 0.2s ease; }
+.thanks-btn-alt:hover { border-color: var(--brand-primary); color: var(--brand-primary); }
+.thanks-help { margin: 0; font-size: 13px; color: var(--text-muted); }
+.thanks-help a { color: var(--brand-primary); font-weight: 700; text-decoration: none; }
+.thanks-wait { padding: 26px 0 30px; font-weight: 600; color: var(--text-muted); }
+.thanks-spin { width: 38px; height: 38px; margin: 0 auto 14px; border-radius: 50%; border: 4px solid var(--border); border-top-color: var(--brand-primary); animation: thanksSpin 0.9s linear infinite; }
+@keyframes thanksSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) { .thanks-tick { animation: thanksPop 0.45s cubic-bezier(0.16, 1, 0.3, 1); } @keyframes thanksPop { from { transform: scale(0.4); opacity: 0; } to { transform: none; opacity: 1; } } }
+@media (prefers-reduced-motion: reduce) { .thanks-spin { animation-duration: 3s; } }
+@media (max-width: 480px) { .thanks-card { padding: 22px 16px 20px; } .thanks-title { font-size: 24px; } .thanks-logo { height: 46px; } }

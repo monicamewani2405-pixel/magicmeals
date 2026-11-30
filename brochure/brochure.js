@@ -99,11 +99,23 @@
   }
 
   // ---- submit ---------------------------------------------------------------------------------------------------------------
-  function startDownload() {
-    var a = el('a', { href: PDF_URL, download: PDF_NAME });
+  function clickLink(href) {
+    var a = el('a', { href: href, download: PDF_NAME });
     a.style.display = 'none';
     document.body.appendChild(a); a.click();
     setTimeout(function () { if (a.parentNode) a.parentNode.removeChild(a); }, 1000);
+  }
+  // A "download" link only saves a file from the SAME site; on another address (the PDF lives on Shopify's file server in the Shopify theme) the browser would just
+  // open it in a tab. So that file is fetched first and saved from memory; if that fails the plain link is still tried.
+  function startDownload() {
+    var same = true;
+    try { same = new URL(PDF_URL, window.location.href).origin === window.location.origin; } catch (e) { same = true; }
+    if (same || !window.fetch || !window.URL || !URL.createObjectURL) { clickLink(PDF_URL); return; }
+    fetch(PDF_URL, { mode: 'cors' }).then(function (r) { if (!r.ok) throw new Error('pdf'); return r.blob(); }).then(function (blob) {
+      var u = URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      clickLink(u);
+      setTimeout(function () { URL.revokeObjectURL(u); }, 60000);
+    }).catch(function () { clickLink(PDF_URL); });
   }
   function success() {
     form.hidden = true;

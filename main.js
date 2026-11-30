@@ -1694,6 +1694,7 @@
     }
     function getCartPayable() { return freeOfferState().payable; }
     window.MMOffer = { unlocked: () => freeOfferState().reached };
+    window.MMCartClear = () => { State.cart = {}; State.byobBundles = {}; State.byobSlots = []; renderCartDrawer(); };   // after a paid order (magic-checkout.js thank-you page)
 
     function renderFreeOfferBox(fd) {
       const box = document.getElementById('freeOfferBox');
@@ -2031,10 +2032,14 @@
 
         <!-- Customer Testimonials -->
           <section id="testimonials-section" style="margin-top:38px; padding-bottom:48px;">
-            <div class="section-header">
+            <div class="section-header reviews-head">
               <h2 class="section-title">Loved by Travelers & Students</h2>
+              <div class="reviews-nav" role="group" aria-label="Browse reviews">
+                <button type="button" class="reviews-arrow" data-reviews-nav="-1" aria-label="Previous reviews"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+                <button type="button" class="reviews-arrow" data-reviews-nav="1" aria-label="Next reviews"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+              </div>
             </div>
-            <div class="reviews-scroll">
+            <div class="reviews-scroll" tabindex="0" role="region" aria-label="Customer reviews">
               ${REVIEWS.map(r => `
                 <div class="review-card">
                   <blockquote>"${r.text}"</blockquote>
@@ -2078,9 +2083,9 @@
 
           <!-- Category Filter Tabs & Jain Filter Chip -->
           <div class="shop-cat-tabs" style="display:flex; gap:8px; overflow-x:auto; padding-bottom:6px; margin: 12px 0 20px 0; -webkit-overflow-scrolling:touch; scrollbar-width:none; align-items:center;">
-            <button type="button" class="cat-pill ${State.jainOnly ? 'active' : ''}" data-jain-toggle="true" id="shopJainFilterChip" style="white-space:nowrap; padding:7px 16px; border-radius:999px; font-size:13px; font-weight:600; cursor:pointer; border:1px solid ${State.jainOnly ? 'var(--veg-green, #15803D)' : 'var(--border)'}; background:${State.jainOnly ? 'var(--veg-green, #15803D)' : 'var(--white)'}; color:${State.jainOnly ? '#ffffff' : 'var(--text-body)'}; transition:all 0.2s ease; display:inline-flex; align-items:center; gap:6px; box-shadow: ${State.jainOnly ? '0 2px 6px rgba(21,128,61,0.25)' : 'none'};" aria-pressed="${State.jainOnly}">
-              <span style="display:inline-block; width:8px; height:8px; border-radius:50%; background:${State.jainOnly ? '#ffffff' : 'var(--veg-green, #15803D)'};"></span>
-              Jain Only
+            <button type="button" class="jain-switch${State.jainOnly ? ' is-on' : ''}" role="switch" aria-checked="${State.jainOnly}" data-jain-toggle="true" id="shopJainFilterChip">
+              <span class="jain-switch-label">Jain Only</span>
+              <span class="jain-switch-track" aria-hidden="true"><span class="jain-switch-knob"></span></span>
             </button>
             <span style="width:1px; height:20px; background:var(--border); flex-shrink:0;"></span>
             ${['All', 'Combos', 'Breakfast', 'Meals', 'Rice', 'Dals', 'Soups', 'Desserts'].map(cat => {
@@ -2423,7 +2428,7 @@
       const isFull = filledCount >= totalSlots;
       const slotsNeeded = totalSlots - filledCount;
 
-      const categories = ['All', 'Rice', 'Meals', 'Breakfast', 'Dals', 'Soups'];
+      const categories = ['All', 'Rice', 'Meals', 'Breakfast', 'Dals', 'Soups', 'Desserts'];      // every non-combo category: boxes can hold any single dish
       const pantryMeals = PRODUCTS.filter(p => {
         if (p.category === 'Combos') return false;      // BYOB boxes are ready meals
         if (State.jainOnly && !p.jain) return false;
@@ -2449,7 +2454,7 @@
       const progressPercent = Math.min(100, Math.round((filledCount / totalSlots) * 100));
 
       const unlockMsg = isFull 
-        ? (is6Pack ? '🎉 15% OFF + Free Gift Unlocked!' : is4Pack ? '🎉 10% OFF Unlocked!' : '🎉 5% OFF Unlocked!') 
+        ? (is6Pack ? '🎉 15% OFF Unlocked!' : is4Pack ? '🎉 10% OFF Unlocked!' : '🎉 5% OFF Unlocked!') 
         : `Add ${slotsNeeded} more ${slotsNeeded === 1 ? 'meal' : 'meals'} for ${discountPercent}% OFF`;
 
       return `
@@ -2472,7 +2477,7 @@
               </button>
               <button type="button" class="byob-size-btn ${is6Pack ? 'active' : ''}" data-byob-size="6">
                 <span>6-Pack Travel</span>
-                <span class="byob-size-badge">Save 15% + Gift</span>
+                <span class="byob-size-badge">Save 15%</span>
               </button>
             </div>
           </div>
@@ -2526,6 +2531,11 @@
             <div class="byob-pantry-col">
               <div class="byob-pantry-header">
                 <div class="byob-cat-scroll" role="tablist">
+                  <button type="button" class="jain-switch${State.jainOnly ? ' is-on' : ''}" role="switch" aria-checked="${State.jainOnly}" data-jain-toggle="true" id="byobJainSwitch">
+                    <span class="jain-switch-label">Jain Only</span>
+                    <span class="jain-switch-track" aria-hidden="true"><span class="jain-switch-knob"></span></span>
+                  </button>
+                  <span class="jain-switch-divider" aria-hidden="true"></span>
                   ${categories.map(cat => `
                     <button type="button" class="byob-cat-pill ${State.byobCategory === cat ? 'active' : ''}" data-byob-cat="${cat}">
                       ${cat === 'All' ? 'All Dishes' : cat}
@@ -2628,11 +2638,6 @@
                       <span style="font-size:12px; color:var(--text-muted);">${filledCount}/${totalSlots} selected</span>
                     `}
                   </div>
-                  ${is6Pack && isFull ? `
-                    <div style="font-size:12px; color:var(--brand-primary); font-weight:700; margin-top:6px;">
-                      🎁 Includes Free Magic Travel Spoon & Mat
-                    </div>
-                  ` : ''}
                   ${is2Pack && isFull ? `
                     <div style="font-size:12px; color:var(--brand-primary); font-weight:700; margin-top:6px;">
                       🎒 Quick Pack for Weekend Treks & Solo Flights
@@ -2714,6 +2719,8 @@
         if (window.MMVideo) window.MMVideo.observe(container);   // cooking video: starts muted when the card scrolls into view (videos/video-facade.js)
       } else if (State.view === 'byob') {
         container.innerHTML = renderByobView();
+      } else if (State.view === 'about') {
+        container.innerHTML = '<div id="about-slot"></div>';   // about.js draws the page on "app:rendered"
       } else if (State.view === 'profile') {
         container.innerHTML = '<div id="profile-slot"></div>';   // profile.js draws the page on "app:rendered"
       } else if (State.view === 'policy') {
@@ -2722,7 +2729,8 @@
       }
       // browser tab title: the builder and the policy pages have their own, every other view keeps the site title
       document.title = State.view === 'policy' ? `${POLICIES[State.productId] || 'Policy'} | Magic Meals`
-        : State.view === 'byob' ? `${BYOB_LABEL} | Magic Meals` : BASE_TITLE;
+        : State.view === 'byob' ? `${BYOB_LABEL} | Magic Meals`
+        : State.view === 'about' ? 'About Us | Magic Meals' : BASE_TITLE;
 
       // Update Header State (Transparent on Home, Solid on Shop, Product & BYOB views)
       document.body.dataset.view = State.view;
@@ -2743,6 +2751,8 @@
         const cat = link.dataset.cat;
         if (go === 'byob' && State.view === 'byob') {
           link.classList.add('active');
+        } else if (go === 'about' && State.view === 'about') {
+          link.classList.add('active');
         } else if (State.view === 'shop' && (cat === State.selectedCategory || (cat === 'All' && !State.selectedCategory))) {
           link.classList.add('active');
         } else {
@@ -2756,6 +2766,8 @@
         if (go === 'shop' && State.view === 'shop') {
           btn.classList.add('active');
         } else if (go === 'byob' && State.view === 'byob') {
+          btn.classList.add('active');
+        } else if (go === 'about' && State.view === 'about') {
           btn.classList.add('active');
         } else {
           btn.classList.remove('active');
@@ -3315,6 +3327,17 @@
       if (target.dataset.mmv && window.MMVideo) { window.MMVideo.play(target); return; }
       if (target.dataset.mmvSound !== undefined && window.MMVideo) { window.MMVideo.sound(target); return; }
 
+      // home page: previous / next arrows of the reviews row (the row also scrolls by finger, mouse wheel, keyboard and its scroll bar)
+      if (target.dataset.reviewsNav) {
+        const row = document.querySelector('.reviews-scroll');
+        if (row) {
+          const calm = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          const step = (row.querySelector('.review-card') || row).getBoundingClientRect().width + 14;
+          row.scrollBy({ left: step * Number(target.dataset.reviewsNav), behavior: calm ? 'auto' : 'smooth' });
+        }
+        return;
+      }
+
       const reelCard = target.closest('.reel-card');
       if (reelCard && reelCard.dataset.videoId) {
         openVideoModal(reelCard.dataset.videoId);
@@ -3406,7 +3429,7 @@
         renderApp();
         if (State.byobSlots.length >= State.byobSize) {
           const perkMsg = State.byobSize === 6 
-            ? '🎉 6-Pack Box Ready! 15% OFF + Free Gift unlocked!' 
+            ? '🎉 6-Pack Box Ready! 15% OFF unlocked!' 
             : State.byobSize === 2 
               ? '🎉 2-Pack Ready! 5% OFF unlocked!' 
               : '🎉 4-Pack Box Ready! 10% OFF unlocked!';
@@ -3522,9 +3545,13 @@
       }
 
       if (target.id === 'jainToggleBtn' || target.closest('#jainToggleBtn') || target.dataset.jainToggle !== undefined || target.closest('[data-jain-toggle]')) {
+        const sw = target.closest('.jain-switch');
         State.jainOnly = !State.jainOnly;
         showToast(State.jainOnly ? 'Showing Jain-friendly meals only' : 'Showing all vegetarian meals');
-        renderApp();
+        if (sw && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {      // let the switch slide before the list is redrawn
+          sw.classList.toggle('is-on', State.jainOnly); sw.setAttribute('aria-checked', String(State.jainOnly));
+          setTimeout(renderApp, 170);
+        } else renderApp();
         return;
       }
 
@@ -3665,7 +3692,8 @@
           calcPrice,
           subtotal: getCartPayable(),                                   // after the free pouch: shopify-connector.js compares it with Shopify's own total
           discountCode: freeOfferState().value > 0 && !FREE_OFFER.automatic ? FREE_OFFER.code : '',   // an automatic discount needs no code
-          autoOffer: freeOfferState().value > 0 && FREE_OFFER.automatic ? FREE_OFFER.title : ''
+          autoOffer: freeOfferState().value > 0 && FREE_OFFER.automatic ? FREE_OFFER.title : '',
+          offerValue: freeOfferState().value
         });
         if (result.ok) {
           // Preferred: the Razorpay Magic window opens right here. If it cannot open, fall through to the store's cart page / plain checkout.
@@ -3774,6 +3802,10 @@
       }
       if (hash === 'profile') {
         navigateTo('profile');
+        return;
+      }
+      if (hash === 'about') {
+        navigateTo('about');
         return;
       }
       if (Object.prototype.hasOwnProperty.call(POLICIES, hash)) {
