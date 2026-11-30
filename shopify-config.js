@@ -25,9 +25,10 @@ window.SHOPIFY_CONFIG = {
 
   // Free Poha / Upma offer: a cart of `threshold` rupees or more gets ONE Single pouch of Poha or Upma free (the cheapest of them in the cart; if there is none the
   // cart offers the choice). A cart of only Jain dishes is offered the `jain` pair, anything else the `regular` pair. Not combined with Build-Your-Own-Box discounts.
-  // The price cut itself is made by Shopify: it needs a discount with this `code` (Buy X get Y: spend 999, get 1 of the four Poha / Upma Single pouches at 100% off,
-  // once per order), see tools/free-dessert-check.js. If the code is not set up the checkout stops with a clear message (nothing is charged). enabled: false switches it all off.
-  freeOffer: { enabled: true, threshold: 999, code: 'MEETHAMAGIC', regular: ['kanda-poha', 'upma'], jain: ['jain-poha', 'jain-upma'] },
+  // The price cut itself is made by Shopify: an AUTOMATIC discount titled `title` (Buy X get Y: spend 999, get 1 of the four Poha / Upma Single pouches at 100% off,
+  // once per order), see tools/free-offer-check.js. No code is sent (automatic: true). If it is not set up in Shopify the checkout stops with a clear message
+  // (nothing is charged). To use a discount CODE instead: set automatic: false and code: 'YOURCODE'. enabled: false switches it all off.
+  freeOffer: { enabled: true, threshold: 999, automatic: true, title: 'Free breakfast', code: '', regular: ['kanda-poha', 'upma'], jain: ['jain-poha', 'jain-upma'] },
 
   // Pinned on purpose: an unpinned or retired version is silently served as a different one.
   apiVersion: '2026-07',

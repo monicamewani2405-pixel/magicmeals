@@ -42,11 +42,11 @@ def storefront(route):
         sub = sum(gid_price[l['merchandiseId']][0] * l['quantity'] for l in inp['lines'])
         codes = inp.get('discountCodes') or []
         disc = 0
-        if codes and store_knows_code['v']:
+        if store_knows_code['v']:                   # an AUTOMATIC discount: no code is sent, the store applies it to any qualifying cart
             ds = [gid_price[l['merchandiseId']][0] for l in inp['lines'] if gid_price[l['merchandiseId']][1] in ('kanda-poha', 'upma', 'jain-poha', 'jain-upma') and gid_price[l['merchandiseId']][2] == '1']
-            if sub >= 999 and ds: disc = min(ds)
+            if ds and sub - min(ds) >= 999: disc = min(ds)      # the free pouch itself does not count towards the 999 (checked live against the real store)
         return j({'cartCreate': {'cart': {'id': 'gid://shopify/Cart/mock', 'checkoutUrl': 'https://1z10zd-y0.myshopify.com/checkouts/mock', 'cost': {'totalAmount': {'amount': str(sub - disc)}},
-            'discountCodes': [{'code': c, 'applicable': bool(store_knows_code['v'] and disc)} for c in codes], 'lines': {'edges': lines}}, 'userErrors': []}})
+            'discountCodes': [{'code': c, 'applicable': False} for c in codes], 'lines': {'edges': lines}}, 'userErrors': []}})
     if 'product(handle' in q:
         out = {}
         for m in re.finditer(r'(p\d+): product\(handle: "([^"]+)"\)', q):
@@ -113,18 +113,23 @@ with sync_playwright() as pw:
     check('Poha and Upma already in the cart: the CHEAPEST single (Upma 70) becomes free automatically', '70' in pg.locator('#cartFreeAmt').inner_text() and pg.locator('.fd-pick.is-free').count() == 1, pg.locator('#cartFreeAmt').inner_text())
     cart({'jain-dal-makhani|1': 5, 'jain-poha|1': 1, 'jain-upma|1': 1})
     check('Jain Poha + Jain Upma already in a Jain cart: the cheaper one (Jain Upma 80) is free', '80' in pg.locator('#cartFreeAmt').inner_text(), pg.locator('#cartFreeAmt').inner_text())
-    cart({'upma|1': 14})
-    check('14 x Upma = 980 is under 999: no free pouch yet', not pg.locator('#cartFreeRow').is_visible())
     cart({'upma|1': 15})
-    check('15 x Upma = 1,050: only ONE pouch is free (70), the line says (1 free), total 980', '(1 free)' in pg.locator('.cart-item-row', has_text='Upma').inner_text() and total() == '₹980', total())
-    cart({'kanda-poha|1': 12})
-    check('a cart of only Poha (12 x 85 = 1,020): one is free (85)', pg.locator('#cartFreeRow').is_visible() and '85' in pg.locator('#cartFreeAmt').inner_text(), pg.locator('#cartFreeAmt').inner_text())
+    check('15 x Upma = 1,050 but the free pouch does not count: the other 14 = 980 is under 999, no free pouch (message asks for 19 more)', not pg.locator('#cartFreeRow').is_visible() and '19' in box(), box()[:70].replace(chr(10), ' '))
+    cart({'upma|1': 16})
+    check('16 x Upma = 1,120: the other 15 = 1,050 reach 999, only ONE pouch is free (70), the line says (1 free), total 1,050', '(1 free)' in pg.locator('.cart-item-row', has_text='Upma').inner_text() and total() == '₹1050', total())
+    cart({'kanda-poha|1': 13})
+    check('13 x Poha = 1,105: the other 12 = 1,020 reach 999, one is free (85)', pg.locator('#cartFreeRow').is_visible() and '85' in pg.locator('#cartFreeAmt').inner_text(), pg.locator('#cartFreeAmt').inner_text())
+    cart({'rajma-masala|5': 1, 'upma|1': 1})
+    pg.evaluate("FREE_OFFER.threshold = 1200"); pg.evaluate("renderCartDrawer()"); at0 = pg.locator('#cartFreeRow').is_visible()
+    pg.evaluate("FREE_OFFER.threshold = 1201"); pg.evaluate("renderCartDrawer()"); below0 = not pg.locator('#cartFreeRow').is_visible() and 'Add' in box()
+    pg.evaluate("FREE_OFFER.threshold = 999"); pg.evaluate("renderCartDrawer()")
+    check('the spend is measured WITHOUT the free pouch: 1,200 + Upma qualifies at 1,200 and not at 1,201', at0 and below0, f'{at0} {below0}')
     # ---- below / boundary / box
     cart({'upma|1': 1})
     check('below 999 the pouch is charged normally again (no FREE, no free row)', 'FREE' not in pg.locator('.cart-item-row').first.inner_text() and not pg.locator('#cartFreeRow').is_visible() and total() == '₹70')
     cart({'rajma-masala|5': 1, 'upma|1': 1})
-    pg.evaluate("FREE_OFFER.threshold = 1270"); pg.evaluate("renderCartDrawer()"); at = pg.locator('#cartFreeRow').is_visible()
-    pg.evaluate("FREE_OFFER.threshold = 1271"); pg.evaluate("renderCartDrawer()"); below = pg.locator('#cartFreeRow').is_visible()
+    pg.evaluate("FREE_OFFER.threshold = 1200"); pg.evaluate("renderCartDrawer()"); at = pg.locator('#cartFreeRow').is_visible()
+    pg.evaluate("FREE_OFFER.threshold = 1201"); pg.evaluate("renderCartDrawer()"); below = pg.locator('#cartFreeRow').is_visible()
     pg.evaluate("FREE_OFFER.threshold = 999"); pg.evaluate("renderCartDrawer()")
     check('boundary: a cart of exactly the threshold qualifies, one rupee less does not', at and not below)
     cart({'rajma-masala|5': 1, 'BYOB-1': 1}, {'BYOB-1': {'title': 'Box', 'meals': ['x'], 'mealIds': ['rajma-masala'], 'price': 500, 'discount': 50, 'size': 3}})
@@ -135,13 +140,13 @@ with sync_playwright() as pw:
     cart_inputs.clear(); nav.clear(); dialogs.clear()
     pg.locator('#checkoutBtn').click(); pg.wait_for_timeout(2500)
     inp = cart_inputs[-1] if cart_inputs else {}
-    check('checkout sends the offer code and exactly the two lines', inp.get('discountCodes') == ['MEETHAMAGIC'] and len(inp.get('lines', [])) == 2, str(inp.get('discountCodes')))
-    check('checkout is accepted (Shopify total = reduced total) and opens the store cart with the code', not dialogs and any('/discount/MEETHAMAGIC' in urllib.parse.unquote(urllib.parse.unquote(u)) for u in nav), (dialogs[:1] or [str(nav[:1])[:120]]))
+    check('checkout sends exactly the two lines and NO discount code (the Free breakfast discount is automatic)', not inp.get('discountCodes') and len(inp.get('lines', [])) == 2, str(inp.get('discountCodes')))
+    check('checkout is accepted (Shopify total = reduced total) and opens the store cart (no /discount/ step)', not dialogs and any('/cart/clear' in u for u in nav) and not any('/discount/' in urllib.parse.unquote(urllib.parse.unquote(u)) for u in nav), (dialogs[:1] or [str(nav[:1])[:120]]))
     store_knows_code['v'] = False
     pg.goto(BASE + '#home'); pg.wait_for_selector('header'); pg.wait_for_timeout(1000)
     cart({'rajma-masala|5': 1, 'upma|1': 1}); dialogs.clear(); nav.clear()
     pg.locator('#checkoutBtn').click(); pg.wait_for_timeout(2500)
-    check('a store that does not know the code yet: checkout stops with a clear message and nothing opens', dialogs and 'free Poha / Upma offer' in dialogs[0] and 'MEETHAMAGIC' in dialogs[0] and 'Nothing was charged' in dialogs[0] and not nav, (dialogs[0][:120] if dialogs else str(nav)))
+    check('a store without the Free breakfast discount yet: checkout stops with a clear message and nothing opens', dialogs and 'Free breakfast' in dialogs[0] and 'not active in Shopify' in dialogs[0] and 'Nothing was charged' in dialogs[0] and not nav, (dialogs[0][:120] if dialogs else str(nav)))
     store_knows_code['v'] = True
     check('no page errors in the cart', not errs, ' ; '.join(errs[:3]))
     ctx.close()

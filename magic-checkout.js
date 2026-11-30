@@ -38,8 +38,9 @@
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   // After a successful payment: ask Razorpay to create the Shopify order. Retries, because the money is already taken.
+  var lastSummary = null;          // the cart as shown on the site, for the owner's order email
   function complete(resp, tries) {
-    return post('/api/magic-complete', { paymentId: resp.razorpay_payment_id, orderId: resp.razorpay_order_id }).then(function (j) {
+    return post('/api/magic-complete', { paymentId: resp.razorpay_payment_id, orderId: resp.razorpay_order_id, summary: lastSummary }).then(function (j) {
       if (j && j.ok) return j;
       if (tries > 1) return wait(2500).then(function () { return complete(resp, tries - 1); });
       return null;
@@ -61,6 +62,7 @@
 
   function open(direct) {
     if (!direct || !direct.cartId || !direct.items || !direct.items.length) return Promise.resolve(false);
+    lastSummary = direct.summary || null;
     return Promise.all([
       post('/api/magic-order', { cartId: direct.cartId, items: direct.items }),
       loadSdk()

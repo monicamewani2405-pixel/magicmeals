@@ -1659,11 +1659,11 @@
     }
 
     // ---- Free breakfast offer (config: SHOPIFY_CONFIG.freeOffer; styles: offers/offers.css)
-    // Cart of `threshold` or more (full prices, the free pouch counted) -> ONE Single pouch of Poha or Upma is free. Which pair is offered depends on what is in the cart:
+    // Cart of `threshold` or more (full prices, NOT counting the free pouch itself) -> ONE Single pouch of Poha or Upma is free. Which pair is offered depends on what is in the cart:
     // only Jain dishes -> Jain Poha / Jain Upma; anything else -> Kanda Poha / Upma. The free pouch is the CHEAPEST of the four singles in the cart (Shopify's Buy X get Y
     // takes the cheapest too, so the site and the store always agree). None in the cart yet -> the drawer offers the choice. Off when a Build-Your-Own-Box is in the
     // cart (its own discount; the store keeps one code per visitor).
-    const FREE_OFFER = Object.assign({ enabled: false, threshold: 999, code: '', regular: [], jain: [] }, (window.SHOPIFY_CONFIG || {}).freeOffer || {});
+    const FREE_OFFER = Object.assign({ enabled: false, threshold: 999, automatic: false, title: 'Free breakfast', code: '', regular: [], jain: [] }, (window.SHOPIFY_CONFIG || {}).freeOffer || {});
     const FREE_OFFER_IDS = FREE_OFFER.regular.concat(FREE_OFFER.jain);
     // Jain cart = every dish in it is Jain-friendly. The Poha/Upma pouches themselves are not judged (so a chosen free pouch never flips the pair); a cart that holds only
     // those pouches is judged by them.
@@ -1677,15 +1677,19 @@
       const gross = getCartSubtotal();
       const hasBox = Object.keys(State.cart).some(k => k.startsWith('BYOB'));
       const jain = cartIsJain();
-      const out = { active: !!(FREE_OFFER.enabled && FREE_OFFER.code) && !hasBox, gross, jain, ids: jain ? FREE_OFFER.jain : FREE_OFFER.regular, reached: false, missing: Math.max(0, FREE_OFFER.threshold - gross), key: null, value: 0, payable: gross };
-      if (!out.active) return out;
-      out.reached = gross >= FREE_OFFER.threshold;
-      if (!out.reached) return out;
+      // the cheapest Poha / Upma single in the cart is the one that would be free
+      let key = null, value = 0;
       FREE_OFFER_IDS.forEach(id => {
         const p = PRODUCTS.find(x => x.id === id);
-        if (p && (State.cart[id + '|1'] || 0) > 0 && (!out.key || calcPrice(p, '1') < out.value)) { out.key = id + '|1'; out.value = calcPrice(p, '1'); }
+        if (p && (State.cart[id + '|1'] || 0) > 0 && (!key || calcPrice(p, '1') < value)) { key = id + '|1'; value = calcPrice(p, '1'); }
       });
-      out.payable = gross - out.value;
+      // Shopify's Buy X get Y does not count the free pouch towards the spend: the REST of the cart must reach the threshold (checked live against the store)
+      const base = gross - value;
+      const out = { active: !!(FREE_OFFER.enabled && (FREE_OFFER.automatic || FREE_OFFER.code)) && !hasBox, gross, base, jain, ids: jain ? FREE_OFFER.jain : FREE_OFFER.regular, reached: false, missing: Math.max(0, FREE_OFFER.threshold - base), key: null, value: 0, payable: gross };
+      if (!out.active) return out;
+      out.reached = base >= FREE_OFFER.threshold;
+      if (!out.reached) return out;
+      out.key = key; out.value = value; out.payable = gross - value;
       return out;
     }
     function getCartPayable() { return freeOfferState().payable; }
@@ -1698,7 +1702,7 @@
       box.hidden = false;
       const kind = fd.jain ? 'Jain Poha or Upma' : 'Poha or Upma';
       if (!fd.reached) {
-        const pct = Math.min(100, Math.round(fd.gross / FREE_OFFER.threshold * 100));
+        const pct = Math.min(100, Math.round(fd.base / FREE_OFFER.threshold * 100));
         box.innerHTML = `<div class="fd-head"><span>🥣 Add <b>${formatINR(fd.missing)}</b> more to get a <b>FREE ${kind}</b></span></div><div class="fd-track"><div class="fd-fill" style="width:${pct}%"></div></div>`;
       } else {
         // unlocked: the pair for this cart is always offered. None in the cart -> "FREE · Add"; one is the free one -> it is ticked and the other says "Switch".
@@ -3660,7 +3664,8 @@
           getProduct: id => PRODUCTS.find(x => x.id === id),
           calcPrice,
           subtotal: getCartPayable(),                                   // after the free pouch: shopify-connector.js compares it with Shopify's own total
-          discountCode: freeOfferState().value > 0 ? FREE_OFFER.code : ''
+          discountCode: freeOfferState().value > 0 && !FREE_OFFER.automatic ? FREE_OFFER.code : '',   // an automatic discount needs no code
+          autoOffer: freeOfferState().value > 0 && FREE_OFFER.automatic ? FREE_OFFER.title : ''
         });
         if (result.ok) {
           // Preferred: the Razorpay Magic window opens right here. If it cannot open, fall through to the store's cart page / plain checkout.

@@ -78,7 +78,7 @@
         add(parts[0], parts[1] || '1', qty);
       }
     });
-    // Free Poha / Upma offer (main.js freeOfferState): its code goes on the cart like a box code; Shopify makes the price cut.
+    // Free Poha / Upma offer (main.js freeOfferState): Shopify makes the price cut, by an automatic discount (nothing to send) or by a code that goes on the cart like a box code.
     if (ctx.discountCode && codes.indexOf(ctx.discountCode) < 0) codes.push(ctx.discountCode);
     return { lines: order.map(function (k) { return merged[k]; }), codes: codes };
   }
@@ -154,7 +154,8 @@
         if (!(cart.discountCodes || []).some(function (d) { return d.code.toLowerCase() === c.toLowerCase(); })) problems.push(what(c) + ' was not applied.');
       });
       var total = parseFloat(cart.cost.totalAmount.amount);
-      if (Math.abs(total - ctx.subtotal) > 1.01) problems.push('Total differs. Your cart shows ' + money(ctx.subtotal) + ' but Shopify has ' + money(total) + '.');
+      if (ctx.autoOffer && total - ctx.subtotal > 1.01) problems.push('The "' + ctx.autoOffer + '" discount is not active in Shopify yet, or it does not apply to this cart (Shopify total ' + money(total) + ', your cart ' + money(ctx.subtotal) + ').');
+      else if (Math.abs(total - ctx.subtotal) > 1.01) problems.push('Total differs. Your cart shows ' + money(ctx.subtotal) + ' but Shopify has ' + money(total) + '.');
       return problems.length ? null : { url: cart.checkoutUrl, id: cart.id };
     });
   }
@@ -188,7 +189,9 @@
         var direct = (wantDirect && single) ? {
           cartId: made.id,
           code: want.codes[0] || '',
-          items: lines.map(function (l) { return { variantId: l.merchandiseId.split('/').pop(), productId: l.productId, quantity: l.quantity }; })
+          items: lines.map(function (l) { return { variantId: l.merchandiseId.split('/').pop(), productId: l.productId, quantity: l.quantity }; }),
+          // what the cart looked like on the site: only for the owner's order email (api/_lib/ordermail.js), never used to price anything
+          summary: { lines: lines.map(function (l) { return { title: l.label, pack: PACK_LABEL[l.pack] || '', qty: l.quantity }; }), total: ctx.subtotal, offer: ctx.autoOffer || ctx.discountCode || '' }
         } : null;
         return { ok: true, checkoutUrl: made.url, cartUrl: cartUrl, direct: direct };
       });

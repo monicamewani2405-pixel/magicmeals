@@ -16,18 +16,21 @@ async function gql(query, variables) {
 }
 const M = 'mutation($input: CartInput!) { cartCreate(input: $input) { cart { cost { subtotalAmount { amount } totalAmount { amount } } discountCodes { code applicable } } userErrors { message } } }';
 async function probe(lines) {
-  const j = await gql(M, { input: { lines: lines.map(([id, pack, q]) => ({ merchandiseId: gid(id, pack), quantity: q || 1 })), discountCodes: [FD.code] } });
+  const j = await gql(M, { input: { lines: lines.map(([id, pack, q]) => ({ merchandiseId: gid(id, pack), quantity: q || 1 })), discountCodes: FD.automatic ? [] : [FD.code] } });
   const c = j.data && j.data.cartCreate.cart;
   if (!c) throw new Error(JSON.stringify(j).slice(0, 200));
   const sub = parseFloat(c.cost.subtotalAmount.amount), tot = parseFloat(c.cost.totalAmount.amount);
-  return { sub, off: Math.round((sub - tot) * 100) / 100, applicable: c.discountCodes.some(d => d.applicable) };
+  // Shopify's subtotal is already AFTER line discounts (an automatic Buy X get Y is a line discount), so the cut is measured against the full prices
+  const gross = lines.reduce((t, [id, pack, q]) => t + price(id, pack) * (q || 1), 0);
+  return { sub: gross, off: Math.round((gross - tot) * 100) / 100, applicable: c.discountCodes.some(d => d.applicable) };
 }
 // what the website promises for these lines
 function site(lines) {
   const gross = lines.reduce((s, [id, pack, q]) => s + price(id, pack) * (q || 1), 0);
-  if (gross < FD.threshold) return 0;
   const singles = lines.filter(([id, pack]) => pack === '1' && FD.ids.includes(id)).map(([id]) => price(id, '1'));
-  return singles.length ? Math.min.apply(null, singles) : 0;
+  if (!singles.length) return 0;
+  const free = Math.min.apply(null, singles);
+  return gross - free >= FD.threshold ? free : 0;       // Shopify does not count the free pouch itself towards the spend
 }
 // one or two non-offer items whose prices add up to `target` (so the cart total hits an exact amount together with a Poha / Upma single)
 function filler(target) {
@@ -44,9 +47,9 @@ function filler(target) {
     const want = site(lines), got = await probe(lines);
     const ok = Math.abs(got.off - want) < 0.01;
     if (!ok) bad++;
-    console.log((ok ? 'PASS ' : 'FAIL ') + name + ' | site promises ' + want + ' off, Shopify gives ' + got.off + ' off (cart ' + got.sub + ', code ' + (got.applicable ? 'applied' : 'not applicable') + ')');
+    console.log((ok ? 'PASS ' : 'FAIL ') + name + ' | site promises ' + want + ' off, Shopify gives ' + got.off + ' off (cart ' + got.sub + ', ' + (FD.automatic ? 'automatic discount' : 'code ' + (got.applicable ? 'applied' : 'not applicable')) + ')');
   };
-  console.log('Shop: ' + cfg.shopDomain + ' | code: ' + FD.code + ' | threshold: ' + FD.threshold);
+  console.log('Shop: ' + cfg.shopDomain + ' | ' + (FD.automatic ? 'automatic discount "' + FD.title + '"' : 'code: ' + FD.code) + ' | threshold: ' + FD.threshold);
   const big = ['rajma-masala', '7'];            // 1680
   await run('1680 cart with a Kanda Poha single', [big, ['kanda-poha', '1']]);
   await run('Poha + Upma singles: the cheapest (Upma) is the free one', [big, ['kanda-poha', '1'], ['upma', '1']]);
