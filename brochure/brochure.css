@@ -2,6 +2,10 @@
 
 /* the vertical tab on the right edge: below the cart drawer (z 200+) and the WhatsApp button (z 600), clear of both */
 .bro-tab {
+  /* a flex box, so Safari / iPhone gives the button the width of its vertical text (as a plain inline-block it came out 16px wide instead of 28px and cut the words in half) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   position: fixed;
   right: 0;
   top: 45%;

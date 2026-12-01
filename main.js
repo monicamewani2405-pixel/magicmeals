@@ -1715,7 +1715,7 @@
           const isFree = p.id === cur;
           const go = out ? '' : isFree ? '✓ FREE' : cur ? 'FREE · Switch' : 'FREE · Add';
           return `<button type="button" class="fd-pick${isFree ? ' is-free' : ''}" data-fd-add="${p.id}"${out || isFree ? ' disabled' : ''}>
-            <img src="${thumbSrc(p.img)}" alt="" decoding="async" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
+            <img src="${thumbSrc(p.img)}" alt="" decoding="async" onerror="this.src='cropped_logo.png'">
             <span class="fd-pick-name">${p.title}<small>${out ? 'Sold out right now' : isFree ? 'In your meal box, on us' : 'Single pouch'}</small></span>
             <span class="fd-pick-go"><s>${formatINR(calcPrice(p, '1'))}</s>${go}</span>
           </button>`;
@@ -1772,7 +1772,7 @@
       return `
         <div class="product-card${soldOut ? ' is-soldout' : ''}" data-p="${p.id}">
           <div class="card-thumb">
-            <img src="${thumbSrc(p.img)}" alt="${p.title}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
+            <img src="${thumbSrc(p.img)}" alt="${p.title}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.src='cropped_logo.png'">
             <div class="card-badges">
               ${p.jain ? '<span class="badge-jain">Jain Friendly</span>' : ''}
               
@@ -2202,7 +2202,7 @@
               </div>
             ` : `
               <div class="pdp-gallery">
-                <img src="${p.img}" alt="${p.title}" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
+                <img src="${p.img}" alt="${p.title}" onerror="this.src='cropped_logo.png'">
                 <div class="card-badges">
                   ${p.jain ? '<span class="badge-jain">Jain Friendly</span>' : ''}
                 </div>
@@ -2316,14 +2316,7 @@
             <div class="pdp-hiw-grid">
               <!-- Left: Real Video Reel (a combo with cooking videos: one tab per pouch) -->
               ${comboVideoHtml ? `<div class="pdp-hiw-combo-video">${comboVideoHtml}</div>` : `<div class="pdp-hiw-video-card">
-                ${(window.MMVideo && window.MMVideo.cardHtml(p)) || `<video
-                  class="pdp-hiw-video"
-                  src="https://magicmeals.shop/wp-content/uploads/2026/04/WhatsApp-Video-2026-04-09-at-1.03.01-PM-1-1.mp4"
-                  controls
-                  playsinline
-                  preload="metadata"
-                  title="How to Prepare Magic Meals"
-                ></video>`}
+                ${(window.MMVideo && window.MMVideo.cardHtml(p)) || `<div class="pdp-hiw-video-soon" role="img" aria-label="Cooking video coming soon"><img src="cropped_logo.png" alt="" width="72" height="72"><b>Cooking video coming soon</b><span>Add hot water, wait a few minutes and enjoy.</span></div>`}
                 <div class="pdp-hiw-video-tag">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
                   <span>Real Preparation Video</span>
@@ -2555,7 +2548,7 @@
                   return `
                     <div class="byob-meal-card${soldOut ? ' is-soldout' : ''}" data-p="${p.id}">
                       <div class="byob-meal-thumb">
-                        <img src="${thumbSrc(p.img)}" alt="${p.title}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
+                        <img src="${thumbSrc(p.img)}" alt="${p.title}" loading="lazy" decoding="async" fetchpriority="low" onerror="this.src='cropped_logo.png'">
                         <div class="card-badges">
                           ${p.jain ? '<span class="badge-jain">Jain</span>' : ''}
                         </div>
@@ -2911,7 +2904,7 @@
           return `
             <div class="cart-item-row">
               <div class="cart-item-thumb">
-                <img src="${thumbSrc(p.img)}" alt="${p.title}" decoding="async" onerror="this.src='https://magicmeals.shop/wp-content/uploads/2026/08/Magic-Meals-300x300.jpg'">
+                <img src="${thumbSrc(p.img)}" alt="${p.title}" decoding="async" onerror="this.src='cropped_logo.png'">
               </div>
               <div class="cart-item-info">
                 <b>${p.title}</b>
