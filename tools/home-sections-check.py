@@ -25,10 +25,10 @@ with sync_playwright() as pw:
         check(f'{mode}: homepage sections are in the client order', all(i >= 0 for i in idx) and idx == sorted(idx), order)
         n = pg.evaluate("""() => ({best: document.querySelectorAll('#best-sellers .product-card').length, loved: document.querySelectorAll('#most-loved .product-card').length,
           dup: (() => { const a = [...document.querySelectorAll('#best-sellers .product-card, #most-loved .product-card')].map(e => e.dataset.p); return a.length - new Set(a).size; })(),
-          tiles: [...document.querySelectorAll('.cat-tile')].map(e => e.dataset.cat), fd: document.querySelectorAll('.fd-card').length,
+          tiles: [...document.querySelectorAll('.col-item')].map(e => e.dataset.cat), fd: document.querySelectorAll('.fd-fact').length,
           scene: !!document.querySelector('.v-scene, .v-hiw'), hero: !!document.querySelector('#hero-slot *')})""")
         check(f'{mode}: Best Sellers 4, Most Loved 4, no dish twice', n['best'] == 4 and n['loved'] == 4 and n['dup'] == 0, n)
-        check(f'{mode}: 8 category tiles, 3 freeze-drying cards', len(n['tiles']) == 8 and n['fd'] == 3, n['tiles'])
+        check(f'{mode}: 8 collection circles, 3 freeze-drying facts', len(n['tiles']) == 8 and n['fd'] == 3, n['tiles'])
         check(f'{mode}: the animation (hero + How It Works) is still there', n['scene'] and n['hero'])
         hd = pg.evaluate("(() => { const l = s => { const e = document.querySelector(s); return e ? Math.round(e.getBoundingClientRect().left) : null; }; return {best: l('#best-sellers .section-title'), cats: l('#categories .section-title'), fd: l('#freeze-drying .section-title'), loved: l('#most-loved .section-title')}; })()")
         check(f'{mode}: the Shop by Category and Freeze-Drying headings sit on the left like the other headings', hd['cats'] == hd['best'] == hd['loved'] == hd['fd'], hd)
@@ -51,7 +51,7 @@ with sync_playwright() as pw:
         if mode == 'desktop':
             for cat in ('Rice', 'Combos', 'All'):
                 pg.goto(BASE + '#home', wait_until='domcontentloaded'); pg.wait_for_timeout(2500)
-                pg.evaluate(f"document.querySelector('.cat-tile[data-cat=\"{cat}\"]').click()"); pg.wait_for_timeout(1500)
+                pg.evaluate(f"document.querySelector('.col-item[data-cat=\"{cat}\"]').click()"); pg.wait_for_timeout(1500)
                 r = pg.evaluate("({hash: location.hash, active: (document.querySelector('.cat-pill.active') || {}).dataset ? document.querySelector('.cat-pill.active').dataset.cat : null, cards: document.querySelectorAll('.product-card').length})")
                 check(f'tile {cat} opens the shop on that category', cat in r['hash'] or cat == 'All', r)
                 check(f'tile {cat}: the category pill is active and it lists dishes', r['active'] == cat and r['cards'] > 0, r)

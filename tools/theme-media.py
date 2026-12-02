@@ -19,7 +19,7 @@ MAP_F = ROOT / 'data' / 'theme-media-map.json'
 MEDIA = ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.pdf', '.woff2', '.woff', '.ttf')
 # directories the JavaScript builds paths into (every file there counts as used), minus the unused source folders
 DIRS = [r'^pdp/[^/]+/gallery/', r'^pdp/combos/[^/]+/(gallery/|stage)', r'^pdp/shared/ingredients/', r'^pouch-art/tex/', r'^pouch-art/cards/', r'^scenes/', r'^how-it-works/',
-        r'^videos/posters/', r'^assets/(hero|combos|brochure|about)/', r'^heroes/', r'^offers/', r'^thumb_[A-Za-z0-9_-]+\.jpg$']   # the last: homepage video pictures (reels-data.js)
+        r'^videos/posters/', r'^assets/(hero|combos|brochure|about|collections|story|freeze|travel)/', r'^heroes/', r'^offers/', r'^thumb_[A-Za-z0-9_-]+\.jpg$']   # the last: homepage video pictures (reels-data.js)
 SKIP_TOP = {'_old-images', '_old-backs', 'incoming-backs', 'incoming-videos', 'video-out', 'scratch', 'audit', 'tools', '.git', 'node_modules', '_archive', 'razorpay-zones'}
 
 

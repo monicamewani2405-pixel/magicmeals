@@ -1814,23 +1814,23 @@
     // ---- Homepage sections 2 to 7 (markup here, styles in home-sections.css) ----
     const HS_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
     const HS_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
-    const HS_CATS = [   // [category, one line, tint token, ink token, ids of the pouches on the cover (empty: the first dishes of the category)]
-      ['Combos', 'Complete plates, one pack', '--brand-primary-tint', '--brand-primary-dark', []],
-      ['Breakfast', 'Poha, upma and more', '--tint-rajma-masala', '--ink-veg-biryani', ['kanda-poha', 'upma', 'idli-sambar']],
-      ['Meals', 'Curries and sabzis', '--tint-paneer-butter-masala', '--ink-rajma-masala', ['rajma-masala', 'paneer-butter-masala', 'pav-bhaji']],
-      ['Rice', 'Biryani, pulao, khichdi', '--tint-dal-makhani', '--ink-paneer-butter-masala', ['veg-biryani', 'jeera-rice', 'tawa-pulao']],
-      ['Dals', 'Everyday comfort', '--tint-dal-makhani', '--ink-dal-makhani', ['dal-makhani', 'dal-tadka', 'gujarati-dal']],
-      ['Soups', 'Warm and quick', '--tint-pav-bhaji', '--ink-pav-bhaji', []],
-      ['Desserts', 'Halwa, aam ras', '--tint-paneer-butter-masala', '--ink-pav-bhaji', []],
-      ['All', 'The full menu', '--tint-veg-biryani', '--brand-primary', ['veg-biryani', 'rajma-masala', 'dal-makhani']]
+    const HS_CATS = [   // [collection, one line, tint token, ink token, name of the photo in assets/collections/ (two names = half and half)]
+      ['Combos', 'Complete plates, one pack', '--brand-primary-tint', '--brand-primary-dark', ['combos-left', 'combos-right']],
+      ['Breakfast', 'Poha, upma and more', '--tint-rajma-masala', '--ink-veg-biryani', ['breakfast']],
+      ['Meals', 'Curries and sabzis', '--tint-paneer-butter-masala', '--ink-rajma-masala', ['meals']],
+      ['Rice', 'Biryani, pulao, khichdi', '--tint-dal-makhani', '--ink-paneer-butter-masala', ['rice']],
+      ['Dals', 'Everyday comfort', '--tint-dal-makhani', '--ink-dal-makhani', ['dals']],
+      ['Soups', 'Warm and quick', '--tint-pav-bhaji', '--ink-pav-bhaji', ['soups']],
+      ['Desserts', 'Halwa, aam ras', '--tint-paneer-butter-masala', '--ink-pav-bhaji', ['desserts']],
+      ['All', 'The full menu', '--tint-veg-biryani', '--brand-primary', ['all']]
     ];
 
-    // 2. The magic of freeze-drying (the three facts are the ones the site already stated)
+    // 2. The magic of freeze-drying: fresh next to freeze-dried (two matching photographs), then the three facts the site already stated
     function renderFreezeDrying() {
-      const cards = [
-        { icon: '<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/><circle cx="12" cy="12" r="2.2"/>', stat: '98<small>%</small>', title: 'Nutrient Retention', text: 'Unlike thermal canning which destroys vitamins, freeze-drying gently sublimates ice crystals without breaking food fibers.' },
-        { icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>', stat: '0<small>preservatives</small>', title: 'Zero Chemical Preservatives', text: 'Because there is 0% residual moisture, bacteria cannot survive naturally. 100% natural with no chemical preservatives.' },
-        { icon: '<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', stat: '80g<small>to 260g</small>', title: 'Ultra Lightweight for Travel', text: 'An 80g featherweight pouch yields a generous 260g hearty meal once hot water is poured in. Fits easily into hand luggage.' }
+      const facts = [
+        ['98<small>%</small>', 'Nutrient Retention', 'Unlike thermal canning which destroys vitamins, freeze-drying gently sublimates ice crystals without breaking food fibers.'],
+        ['0<small>preservatives</small>', 'Zero Chemical Preservatives', 'Because there is 0% residual moisture, bacteria cannot survive naturally. 100% natural with no chemical preservatives.'],
+        ['80<small>g to 260g</small>', 'Ultra Lightweight for Travel', 'An 80g featherweight pouch yields a generous 260g hearty meal once hot water is poured in. Fits easily into hand luggage.']
       ];
       return `
         <section id="freeze-drying" data-section="freeze-drying" class="fd">
@@ -1838,52 +1838,54 @@
             <h2 class="section-title">The Magic of Freeze-Drying</h2>
           </div>
           <p class="hs-lead">Only the moisture is taken out, so the food keeps its taste, its texture and its nutrition.</p>
-          <div class="fd-grid">
-            ${cards.map((c, i) => `
-              <article class="fd-card">
-                <div class="fd-top">
-                  <span class="fd-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.icon}</svg></span>
-                  <span class="fd-no">0${i + 1}</span>
-                </div>
-                <p class="fd-stat">${c.stat}</p>
-                <h3>${c.title}</h3>
-                <p>${c.text}</p>
-              </article>`).join('')}
+          <div class="fd-wrap">
+          <div class="fd-vs">
+            <figure class="fd-side">
+              <div class="fd-img"><img src="assets/freeze/fresh.webp" alt="Fresh vegetables and paneer after a few days: dull, soggy and watery, on a wooden spoon" width="800" height="800" loading="lazy" decoding="async"><span class="fd-chip">Fresh, a few days later</span></div>
+              <figcaption><b>Soggy, dull and gone in days.</b><span>Fresh food is mostly water: heavy to carry and it starts to spoil within days.</span></figcaption>
+            </figure>
+            <span class="fd-vsbadge" aria-hidden="true">vs</span>
+            <figure class="fd-side fd-side--dry">
+              <div class="fd-img"><img src="assets/freeze/dry.webp" alt="Freeze-dried vegetables, paneer and rice on a wooden spoon" width="800" height="800" loading="lazy" decoding="async"><span class="fd-chip fd-chip--dry">Freeze-dried</span></div>
+              <figcaption><b>Light, crisp and ready when you are.</b><span>Only the moisture is gone. 12 months on the shelf at room temperature.</span></figcaption>
+            </figure>
+          </div>
+          <dl class="fd-facts">
+            ${facts.map(f => `
+              <div class="fd-fact">
+                <dt class="fd-stat">${f[0]}</dt>
+                <dd><b>${f[1]}</b><span>${f[2]}</span></dd>
+              </div>`).join('')}
+          </dl>
           </div>
         </section>`;
     }
 
-    // 4. Categories: every shop category as a poster cover (its own colour pair, a fan of its pouches, a big watermark word); each tile opens the shop on that category
+    // 4. Our Collections: one row of circles, each showing a dish of that collection with its name underneath; a tap opens the shop on that collection
     function renderCategories() {
       const jain = p => !State.jainOnly || p.jain;
-      const tiles = HS_CATS.map(([cat, line, tint, ink, ids]) => {
+      const items = HS_CATS.map(([cat, line, tint, ink, ids]) => {
         const inCat = PRODUCTS.filter(p => (cat === 'All' || p.category === cat) && jain(p));
         if (!inCat.length) return '';
         const n = inCat.length, label = cat === 'All' ? 'All Meals' : cat, unit = cat === 'Combos' ? 'combos' : 'dishes';
-        let pics = ids.map(id => inCat.find(p => p.id === id) || (cat === 'All' ? PRODUCTS.find(p => p.id === id && jain(p)) : null)).filter(Boolean);
-        if (pics.length < 3) {
-          const plain = inCat.filter(p => !p.jain && !pics.includes(p)), rest = inCat.filter(p => p.jain && !pics.includes(p));
-          pics = pics.concat(plain, rest).slice(0, 3);
-        }
-        const photo = cat === 'Combos';
-        const fan = pics.slice(0, 3).map((p, i) => `<img class="cat-p cat-p${i + 1}${photo ? ' is-photo' : ''}" src="${thumbSrc(p.img)}" alt="" loading="lazy" decoding="async" onerror="this.src='cropped_logo.png'">`).join('');
+        const food = id => `assets/collections/${id}.webp`;   // overhead food photo cut to fill the circle (tools/make-collection-photos.py)
+        const circle = ids.length > 1
+          ? `<span class="col-circle col-split"><img class="col-half col-half--l" src="${food(ids[0])}" alt="" loading="lazy" decoding="async"><img class="col-half col-half--r" src="${food(ids[1])}" alt="" loading="lazy" decoding="async"></span>`
+          : `<span class="col-circle"><img class="col-photo" src="${food(ids[0])}" alt="" loading="lazy" decoding="async"></span>`;
         return `
-          <a class="cat-tile" href="#shop?category=${cat}" data-go="shop" data-cat="${cat}" style="--c-tint: var(${tint}); --c-ink: var(${ink});" aria-label="${label}: ${n} ${unit}">
-            <span class="cat-word" aria-hidden="true">${label.toUpperCase()}</span>
-            <span class="cat-fan" aria-hidden="true">${fan}</span>
-            <span class="cat-info">
-              <span class="cat-text"><span class="cat-name">${label}</span><span class="cat-sub">${line}</span><span class="cat-count">${n} ${unit}</span></span>
-              <span class="cat-arrow" aria-hidden="true">${HS_ARROW}</span>
-            </span>
+          <a class="col-item" href="#shop?category=${cat}" data-go="shop" data-cat="${cat}" style="--c-tint: var(${tint}); --c-ink: var(${ink});" aria-label="${label}: ${n} ${unit}">
+            ${circle}
+            <span class="col-name">${label}</span>
+            <span class="col-count">${n} ${unit}</span>
           </a>`;
       }).join('');
       return `
         <section id="categories" data-section="categories" class="cats">
           <div class="section-header">
-            <h2 class="section-title">Shop by Category</h2>
+            <h2 class="section-title">Our Collections</h2>
             <a class="view-all-link" data-go="shop" data-cat="All">See All Meals (${PRODUCTS.length}) →</a>
           </div>
-          <div class="cats-grid">${tiles}</div>
+          <div class="col-row" role="list">${items}</div>
         </section>`;
     }
 
@@ -1896,46 +1898,52 @@
       return list.slice(0, 4);
     }
 
-    // 6. Why Magic Meals is different: only facts already on the About Us page
+    // 6. Why Magic Meals is different: a poster. A real photograph on one side, the story on the other. Only facts already on the About Us page.
     function renderWhyDifferent() {
       const points = [
-        ['Real ingredients', 'Carefully selected ingredients that stay recognisable, from the first spoon to the last.'],
-        ['No chemical preservatives', 'Freeze drying takes out only the moisture. Shelf life is 12 months at room temperature.'],
+        ['Real ingredients', 'Carefully selected, and recognisable from the first spoon to the last.'],
+        ['No chemical preservatives', 'Only the moisture is taken out. 12 months shelf life at room temperature.'],
         ['Made for Indian kitchens', '100% vegetarian, with a full Jain range. FSSAI certified.'],
         ['Easy from the start', 'Free shipping above \u20b9499 and cash on delivery.']
       ];
       return `
         <section id="why-different" data-section="why-different" class="why">
           <div class="why-card">
-            <div class="why-text">
+            <figure class="why-photo">
+              <img src="assets/story/mountain-meal.webp" alt="A steaming bowl of vegetable biryani on a wooden window ledge, snow-capped mountains behind" width="1024" height="1280" loading="lazy" decoding="async">
+            </figure>
+            <div class="why-body">
               <p class="hs-eyebrow">Why Magic Meals is different</p>
               <h2>Good food should always feel within reach.</h2>
-              <p>Magic Meals is built on a simple idea: comfort, nourishment and a sense of reliability you can count on, even when you are far from a kitchen.</p>
-              <p>We bring together carefully selected ingredients and freeze drying technology, so every meal keeps its real ingredients, authentic flavours and essential nutrition in their most natural form. Add hot water, wait a few minutes, and sit down to a homestyle meal.</p>
+              <p class="why-lead">Magic Meals is built on a simple idea: comfort, nourishment and a sense of reliability you can count on, even when you are far from a kitchen.</p>
+              <p class="why-lead">We bring together carefully selected ingredients and freeze drying technology, so every meal keeps its real ingredients, authentic flavours and essential nutrition in their most natural form. Add boiling water, wait a few minutes, and sit down to a homestyle meal.</p>
+              <ul class="why-points">
+                ${points.map(pt => `<li><span class="why-tick">${HS_CHECK}</span><div><b>${pt[0]}</b><span>${pt[1]}</span></div></li>`).join('')}
+              </ul>
               <a class="hs-btn" href="#about" data-go="about">Read our story ${HS_ARROW}</a>
             </div>
-            <ul class="why-points">
-              ${points.map(pt => `<li><span class="why-tick">${HS_CHECK}</span><div><b>${pt[0]}</b><span>${pt[1]}</span></div></li>`).join('')}
-            </ul>
           </div>
         </section>`;
     }
 
-    // 7. Travel Kits banner: opens the separate Travel Kits page (#travel-kits)
+    // 7. Travel Kits banner: three travel photographs (trek, train, desert road trip) and one button to the separate Travel Kits page (#travel-kits)
     function renderTravelBanner() {
-      const kits = PRODUCTS.filter(p => p.category === 'Combos');
-      const pics = kits.filter(p => !p.jain).slice(0, 3);
+      const places = [
+        ['assets/travel/trek.webp', 'Mountain treks', 'A hiker sitting on a rock at sunrise with a hot meal, snow-capped peaks behind'],
+        ['assets/travel/train.webp', 'Train journeys', 'A traveller with a hot meal on the window table of a train, green fields outside'],
+        ['assets/travel/desert.webp', 'Road trips', 'Two friends with hot meals on the back of a camper van at a desert viewpoint at golden hour']
+      ];
       return `
         <section id="travel-kits-banner" data-section="travel-kits" class="tk">
           <a class="tk-banner" href="#travel-kits" data-go="travel-kits" aria-label="Travel Kits">
-            <div>
+            <div class="tk-text">
               <p class="hs-eyebrow">Travel Kits</p>
               <h2>Meals that <span>travel</span> with you</h2>
               <p>Complete combo meals in light pouches, ready wherever there is hot water. Jain combos included.</p>
               <span class="hs-btn">Shop Travel Kits ${HS_ARROW}</span>
             </div>
-            <div class="tk-pics" aria-hidden="true">
-              ${pics.map(p => `<span><img src="${thumbSrc(p.img)}" alt="" loading="lazy" decoding="async" onerror="this.src='cropped_logo.png'"></span>`).join('')}
+            <div class="tk-places">
+              ${places.map(p => `<figure class="tk-place"><img src="${p[0]}" alt="${p[2]}" width="720" height="960" loading="lazy" decoding="async"></figure>`).join('')}
             </div>
           </a>
         </section>`;
