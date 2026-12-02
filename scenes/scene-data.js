@@ -11,8 +11,8 @@
 // tip = the spout tip, % of the kettle image: the stream starts there.
 const SCENE_KETTLE = { src: 'scenes/processed/kettle.webp', size: [700, 467], tip: { x: 97, y: 18.84 } };
 
-// The four step texts are the client's How to Prepare wording (how-to-prepare.js); the titles stay Tear / Pour / Add hot water / Eat.
-const SCENE_STEPS = window.HOW_TO_PREPARE.steps.map(function (s) { return { title: s.title, text: s.text }; });
+// The animation still plays the OLD order (tear, pour, then water), so its cards use the legacy steps of how-to-prepare.js: what the cards say matches what the scene shows.
+const SCENE_STEPS = window.HOW_TO_PREPARE.legacySteps.map(function (s) { return { title: s.title, text: s.text }; });
 
 const SCENE_DEFAULTS = {
   kettle: SCENE_KETTLE,

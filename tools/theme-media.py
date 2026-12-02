@@ -2,6 +2,7 @@
 
     python tools/theme-media.py list                 work out the files the site uses -> data/theme-media.json (a list) and print the size
     python tools/theme-media.py upload [--limit N]   upload what is not uploaded yet to Shopify Files (resumable) -> data/theme-media-map.json
+    python tools/theme-media.py replace <path> ...   put new content into files that are already uploaded (same name, new ?v= address)
     python tools/theme-media.py verify               check every address in the map answers 200
 
 Why: a Shopify theme zip is limited to about 50 MB, the site's pictures are ~300 MB, so they live in Shopify Files (served by Shopify's own CDN).
@@ -18,7 +19,7 @@ MAP_F = ROOT / 'data' / 'theme-media-map.json'
 MEDIA = ('.png', '.jpg', '.jpeg', '.webp', '.svg', '.gif', '.ico', '.pdf', '.woff2', '.woff', '.ttf')
 # directories the JavaScript builds paths into (every file there counts as used), minus the unused source folders
 DIRS = [r'^pdp/[^/]+/gallery/', r'^pdp/combos/[^/]+/(gallery/|stage)', r'^pdp/shared/ingredients/', r'^pouch-art/tex/', r'^pouch-art/cards/', r'^scenes/', r'^how-it-works/',
-        r'^videos/posters/', r'^assets/(hero|combos|brochure|about)/', r'^heroes/', r'^offers/']
+        r'^videos/posters/', r'^assets/(hero|combos|brochure|about)/', r'^heroes/', r'^offers/', r'^thumb_[A-Za-z0-9_-]+\.jpg$']   # the last: homepage video pictures (reels-data.js)
 SKIP_TOP = {'_old-images', '_old-backs', 'incoming-backs', 'incoming-videos', 'video-out', 'scratch', 'audit', 'tools', '.git', 'node_modules', '_archive', 'razorpay-zones'}
 
 
@@ -104,6 +105,29 @@ def upload(limit=None):
     resolve(ad)
 
 
+def replace(paths):
+    """Change the CONTENT of files that are already in Shopify Files (same name, so every page that points to them shows the new picture).
+    A new picture saved over an old path is not picked up by `upload` (it skips paths already in the map), so use this:
+        python tools/theme-media.py replace pouch-art/tex/jain-paneer-bhurji-back-1280.webp pdp/x/gallery/nutrition-1200.webp ..."""
+    mp = json.loads(MAP_F.read_text(encoding='utf-8'))
+    missing = [p for p in paths if p not in mp or not (ROOT / p).exists()]
+    if missing: raise SystemExit(f'not in the map, or missing on disk: {missing}')
+    u = load_admin(); ad = u.Admin()
+    inputs = [{'resource': 'IMAGE' if is_image(p) else 'FILE', 'filename': flat(p), 'mimeType': mimetypes.guess_type(p)[0] or 'application/octet-stream',
+               'httpMethod': 'POST', 'fileSize': str((ROOT / p).stat().st_size)} for p in paths]
+    st = ad.gql('mutation($i:[StagedUploadInput!]!){ stagedUploadsCreate(input:$i){ stagedTargets{ url resourceUrl parameters{ name value } } userErrors{ message } } }', {'i': inputs})['stagedUploadsCreate']
+    if st['userErrors']: raise SystemExit(f'staged upload refused: {st["userErrors"]}')
+    with ThreadPoolExecutor(6) as ex:
+        ok = list(ex.map(lambda a: put(a[0], a[1]), zip(st['stagedTargets'], paths)))
+    good = [(p, t) for p, t, k in zip(paths, st['stagedTargets'], ok) if k]
+    r = ad.gql('mutation($f:[FileUpdateInput!]!){ fileUpdate(files:$f){ files{ id } userErrors{ field message } } }',
+               {'f': [{'id': mp[p]['id'], 'originalSource': t['resourceUrl']} for p, t in good]})['fileUpdate']
+    if r['userErrors']: print('   fileUpdate problems:', r['userErrors'][:3])
+    for p, _ in good: mp[p].pop('url', None)          # the new address (new ?v=) is read again below
+    MAP_F.write_text(json.dumps(mp, indent=0), encoding='utf-8')
+    print(f'replaced {len(good)} of {len(paths)} files'); resolve(ad)
+
+
 def resolve(ad=None):
     """Read the final Shopify address of every uploaded file (files finish processing a little after the upload)."""
     mp = json.loads(MAP_F.read_text(encoding='utf-8'))
@@ -151,6 +175,8 @@ if __name__ == '__main__':
         print(len(files), 'files,', round(tot / 1048576), 'MB; biggest:', max(((ROOT / f).stat().st_size, f) for f in files))
     elif cmd == 'upload':
         upload(int(sys.argv[sys.argv.index('--limit') + 1]) if '--limit' in sys.argv else None)
+    elif cmd == 'replace':
+        replace([a for a in sys.argv[2:] if not a.startswith('--')])
     elif cmd == 'resolve':
         resolve()
     elif cmd == 'verify':

@@ -945,8 +945,8 @@
         id: 'north-indian-combo-paneer-butter-masala-jeera-rice-rawa-sheera',
         title: 'North Indian Combo (Paneer Butter Masala + Jeera Rice + Rawa Sheera)',
         category: 'Combos',
-        price: 500,
-        mrp: 500,
+        price: 525,
+        mrp: 525,
         img: 'assets/combos/north-indian-combo-paneer-butter-masala-jeera-rice-rawa-sheera.jpeg',
         jain: false,
         spice: 'Medium',
@@ -961,8 +961,8 @@
         id: 'north-indian-combo-paneer-butter-masala-tawa-pulao-rawa-sheera',
         title: 'North Indian Combo (Paneer Butter Masala + Tawa Pulao + Rawa Sheera)',
         category: 'Combos',
-        price: 570,
-        mrp: 570,
+        price: 585,
+        mrp: 585,
         img: 'assets/combos/north-indian-combo-paneer-butter-masala-tawa-pulao-rawa-sheera.jpg',
         jain: false,
         spice: 'Medium',
@@ -977,8 +977,8 @@
         id: 'north-indian-combo-paneer-butter-masala-veg-biryani-rawa-sheera',
         title: 'North Indian Combo (Paneer Butter Masala + Veg Biryani + Rawa Sheera)',
         category: 'Combos',
-        price: 570,
-        mrp: 570,
+        price: 590,
+        mrp: 590,
         img: 'assets/combos/north-indian-combo-paneer-butter-masala-veg-biryani-rawa-sheera.jpg',
         jain: false,
         spice: 'Medium',
@@ -993,8 +993,8 @@
         id: 'comfort-combo-rajma-masala-jeera-rice-gajar-halwa',
         title: 'Comfort Combo (Rajma Masala + Jeera Rice + Gajar Halwa)',
         category: 'Combos',
-        price: 515,
-        mrp: 515,
+        price: 530,
+        mrp: 530,
         img: 'assets/combos/comfort-combo-rajma-masala-jeera-rice-gajar-halwa.jpeg',
         jain: false,
         spice: 'Medium',
@@ -1009,8 +1009,8 @@
         id: 'comfort-combo-rajma-masala-tawa-pulao-gajar-halwa',
         title: 'Comfort Combo (Rajma Masala + Tawa Pulao + Gajar Halwa)',
         category: 'Combos',
-        price: 580,
-        mrp: 580,
+        price: 590,
+        mrp: 590,
         img: 'assets/combos/comfort-combo-rajma-masala-tawa-pulao-gajar-halwa.jpg',
         jain: false,
         spice: 'Medium',
@@ -1025,8 +1025,8 @@
         id: 'comfort-combo-rajma-masala-fried-rice-with-manchurian-gravy-gajar-halwa',
         title: 'Comfort Combo (Rajma Masala + Fried Rice with Manchurian Gravy + Gajar Halwa)',
         category: 'Combos',
-        price: 570,
-        mrp: 570,
+        price: 580,
+        mrp: 580,
         img: 'assets/combos/comfort-combo-rajma-masala-fried-rice-with-manchurian-gravy-gajar-halwa.jpg',
         jain: false,
         spice: 'Spicy',
@@ -1105,8 +1105,8 @@
         id: 'protein-veg-combo-paneer-bhurji-jeera-rice-aam-ras',
         title: 'Protein Veg Combo (Paneer Bhurji + Jeera Rice + Aam Ras)',
         category: 'Combos',
-        price: 599,
-        mrp: 599,
+        price: 645,
+        mrp: 645,
         img: 'assets/combos/protein-veg-combo-paneer-bhurji-jeera-rice-aam-ras.jpeg',
         jain: false,
         spice: 'Medium',
@@ -1121,8 +1121,8 @@
         id: 'protein-veg-combo-paneer-bhurji-veg-biryani-aam-ras',
         title: 'Protein Veg Combo (Paneer Bhurji + Veg Biryani + Aam Ras)',
         category: 'Combos',
-        price: 620,
-        mrp: 620,
+        price: 720,
+        mrp: 720,
         img: 'assets/combos/protein-veg-combo-paneer-bhurji-veg-biryani-aam-ras.jpg',
         jain: false,
         spice: 'Medium',
@@ -1137,8 +1137,8 @@
         id: 'protein-veg-combo-paneer-bhurji-tawa-pulao-aam-ras',
         title: 'Protein Veg Combo (Paneer Bhurji + Tawa Pulao + Aam Ras)',
         category: 'Combos',
-        price: 680,
-        mrp: 680,
+        price: 720,
+        mrp: 720,
         img: 'assets/combos/protein-veg-combo-paneer-bhurji-tawa-pulao-aam-ras.jpg',
         jain: false,
         spice: 'Medium',
@@ -1233,8 +1233,8 @@
         id: 'royal-combo-tawa-pulao-aam-ras',
         title: 'Royal Combo (Tawa Pulao + Aam Ras)',
         category: 'Combos',
-        price: 365,
-        mrp: 365,
+        price: 455,
+        mrp: 455,
         img: 'assets/combos/royal-combo-tawa-pulao-aam-ras.jpeg',
         jain: false,
         spice: 'Medium',
@@ -1267,8 +1267,8 @@
         id: 'comfort-combo-rajma-masala-veg-biryani-gajar-halwa',
         title: 'Comfort Combo (Rajma Masala + Veg Biryani + Gajar Halwa)',
         category: 'Combos',
-        price: 580,   // confirmed by the client
-        mrp: 580,
+        price: 599,   // client price sheet, 2 Dec 2026
+        mrp: 599,
         img: 'assets/combos/comfort-combo-rajma-masala-veg-biryani-gajar-halwa.jpg',
         jain: false,
         spice: 'Medium',
@@ -1317,8 +1317,8 @@
         id: 'jain-protein-veg-combo-paneer-bhurji-jeera-rice-aam-ras',
         title: 'Jain Protein Veg Combo (Paneer Bhurji + Jeera Rice + Aam Ras)',
         category: 'Combos',
-        price: 615,
-        mrp: 615,
+        price: 670,
+        mrp: 670,
         img: 'assets/combos/jain-protein-veg-combo-paneer-bhurji-jeera-rice-aam-ras.jpg',
         jain: true,
         spice: 'Medium',
@@ -1811,20 +1811,205 @@
       `;
     }
 
-    // Home View with Travel Banner
-    function renderHomeView() {
-      const bestSellers = PRODUCTS.filter(p => p.category !== 'Combos' && (!State.jainOnly || p.jain)).slice(0, 8);
-      const combos = PRODUCTS.filter(p => p.category === 'Combos' && (!State.jainOnly || p.jain));
+    // ---- Homepage sections 2 to 7 (markup here, styles in home-sections.css) ----
+    const HS_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+    const HS_ARROW = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+    const HS_CATS = [   // [category, one line, tint token, ink token, ids of the pouches on the cover (empty: the first dishes of the category)]
+      ['Combos', 'Complete plates, one pack', '--brand-primary-tint', '--brand-primary-dark', []],
+      ['Breakfast', 'Poha, upma and more', '--tint-rajma-masala', '--ink-veg-biryani', ['kanda-poha', 'upma', 'idli-sambar']],
+      ['Meals', 'Curries and sabzis', '--tint-paneer-butter-masala', '--ink-rajma-masala', ['rajma-masala', 'paneer-butter-masala', 'pav-bhaji']],
+      ['Rice', 'Biryani, pulao, khichdi', '--tint-dal-makhani', '--ink-paneer-butter-masala', ['veg-biryani', 'jeera-rice', 'tawa-pulao']],
+      ['Dals', 'Everyday comfort', '--tint-dal-makhani', '--ink-dal-makhani', ['dal-makhani', 'dal-tadka', 'gujarati-dal']],
+      ['Soups', 'Warm and quick', '--tint-pav-bhaji', '--ink-pav-bhaji', []],
+      ['Desserts', 'Halwa, aam ras', '--tint-paneer-butter-masala', '--ink-pav-bhaji', []],
+      ['All', 'The full menu', '--tint-veg-biryani', '--brand-primary', ['veg-biryani', 'rajma-masala', 'dal-makhani']]
+    ];
 
+    // 2. The magic of freeze-drying (the three facts are the ones the site already stated)
+    function renderFreezeDrying() {
+      const cards = [
+        { icon: '<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/><circle cx="12" cy="12" r="2.2"/>', stat: '98<small>%</small>', title: 'Nutrient Retention', text: 'Unlike thermal canning which destroys vitamins, freeze-drying gently sublimates ice crystals without breaking food fibers.' },
+        { icon: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>', stat: '0<small>preservatives</small>', title: 'Zero Chemical Preservatives', text: 'Because there is 0% residual moisture, bacteria cannot survive naturally. 100% natural with no chemical preservatives.' },
+        { icon: '<path d="M22 2 11 13"/><path d="M22 2l-7 20-4-9-9-4z"/>', stat: '80g<small>to 260g</small>', title: 'Ultra Lightweight for Travel', text: 'An 80g featherweight pouch yields a generous 260g hearty meal once hot water is poured in. Fits easily into hand luggage.' }
+      ];
       return `
-        <!-- Home hero slot: filled by heroes/home.js (heroes/switcher.js) -->
+        <section id="freeze-drying" data-section="freeze-drying" class="fd">
+          <div class="section-header">
+            <h2 class="section-title">The Magic of Freeze-Drying</h2>
+          </div>
+          <p class="hs-lead">Only the moisture is taken out, so the food keeps its taste, its texture and its nutrition.</p>
+          <div class="fd-grid">
+            ${cards.map((c, i) => `
+              <article class="fd-card">
+                <div class="fd-top">
+                  <span class="fd-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c.icon}</svg></span>
+                  <span class="fd-no">0${i + 1}</span>
+                </div>
+                <p class="fd-stat">${c.stat}</p>
+                <h3>${c.title}</h3>
+                <p>${c.text}</p>
+              </article>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    // 4. Categories: every shop category as a poster cover (its own colour pair, a fan of its pouches, a big watermark word); each tile opens the shop on that category
+    function renderCategories() {
+      const jain = p => !State.jainOnly || p.jain;
+      const tiles = HS_CATS.map(([cat, line, tint, ink, ids]) => {
+        const inCat = PRODUCTS.filter(p => (cat === 'All' || p.category === cat) && jain(p));
+        if (!inCat.length) return '';
+        const n = inCat.length, label = cat === 'All' ? 'All Meals' : cat, unit = cat === 'Combos' ? 'combos' : 'dishes';
+        let pics = ids.map(id => inCat.find(p => p.id === id) || (cat === 'All' ? PRODUCTS.find(p => p.id === id && jain(p)) : null)).filter(Boolean);
+        if (pics.length < 3) {
+          const plain = inCat.filter(p => !p.jain && !pics.includes(p)), rest = inCat.filter(p => p.jain && !pics.includes(p));
+          pics = pics.concat(plain, rest).slice(0, 3);
+        }
+        const photo = cat === 'Combos';
+        const fan = pics.slice(0, 3).map((p, i) => `<img class="cat-p cat-p${i + 1}${photo ? ' is-photo' : ''}" src="${thumbSrc(p.img)}" alt="" loading="lazy" decoding="async" onerror="this.src='cropped_logo.png'">`).join('');
+        return `
+          <a class="cat-tile" href="#shop?category=${cat}" data-go="shop" data-cat="${cat}" style="--c-tint: var(${tint}); --c-ink: var(${ink});" aria-label="${label}: ${n} ${unit}">
+            <span class="cat-word" aria-hidden="true">${label.toUpperCase()}</span>
+            <span class="cat-fan" aria-hidden="true">${fan}</span>
+            <span class="cat-info">
+              <span class="cat-text"><span class="cat-name">${label}</span><span class="cat-sub">${line}</span><span class="cat-count">${n} ${unit}</span></span>
+              <span class="cat-arrow" aria-hidden="true">${HS_ARROW}</span>
+            </span>
+          </a>`;
+      }).join('');
+      return `
+        <section id="categories" data-section="categories" class="cats">
+          <div class="section-header">
+            <h2 class="section-title">Shop by Category</h2>
+            <a class="view-all-link" data-go="shop" data-cat="All">See All Meals (${PRODUCTS.length}) →</a>
+          </div>
+          <div class="cats-grid">${tiles}</div>
+        </section>`;
+    }
+
+    // 5. Most Loved: the 4 best sellers by sales (most-loved.js holds a placeholder list until orders exist)
+    function mostLovedProducts(skipIds) {
+      const ok = p => p.category !== 'Combos' && (!State.jainOnly || p.jain);
+      const list = (window.MOST_LOVED_IDS || []).map(id => PRODUCTS.find(p => p.id === id)).filter(p => p && ok(p));
+      const taken = new Set(list.map(p => p.id).concat(skipIds));
+      PRODUCTS.filter(p => ok(p) && !taken.has(p.id)).forEach(p => { if (list.length < 4) list.push(p); });
+      return list.slice(0, 4);
+    }
+
+    // 6. Why Magic Meals is different: only facts already on the About Us page
+    function renderWhyDifferent() {
+      const points = [
+        ['Real ingredients', 'Carefully selected ingredients that stay recognisable, from the first spoon to the last.'],
+        ['No chemical preservatives', 'Freeze drying takes out only the moisture. Shelf life is 12 months at room temperature.'],
+        ['Made for Indian kitchens', '100% vegetarian, with a full Jain range. FSSAI certified.'],
+        ['Easy from the start', 'Free shipping above \u20b9499 and cash on delivery.']
+      ];
+      return `
+        <section id="why-different" data-section="why-different" class="why">
+          <div class="why-card">
+            <div class="why-text">
+              <p class="hs-eyebrow">Why Magic Meals is different</p>
+              <h2>Good food should always feel within reach.</h2>
+              <p>Magic Meals is built on a simple idea: comfort, nourishment and a sense of reliability you can count on, even when you are far from a kitchen.</p>
+              <p>We bring together carefully selected ingredients and freeze drying technology, so every meal keeps its real ingredients, authentic flavours and essential nutrition in their most natural form. Add hot water, wait a few minutes, and sit down to a homestyle meal.</p>
+              <a class="hs-btn" href="#about" data-go="about">Read our story ${HS_ARROW}</a>
+            </div>
+            <ul class="why-points">
+              ${points.map(pt => `<li><span class="why-tick">${HS_CHECK}</span><div><b>${pt[0]}</b><span>${pt[1]}</span></div></li>`).join('')}
+            </ul>
+          </div>
+        </section>`;
+    }
+
+    // 7. Travel Kits banner: opens the separate Travel Kits page (#travel-kits)
+    function renderTravelBanner() {
+      const kits = PRODUCTS.filter(p => p.category === 'Combos');
+      const pics = kits.filter(p => !p.jain).slice(0, 3);
+      return `
+        <section id="travel-kits-banner" data-section="travel-kits" class="tk">
+          <a class="tk-banner" href="#travel-kits" data-go="travel-kits" aria-label="Travel Kits">
+            <div>
+              <p class="hs-eyebrow">Travel Kits</p>
+              <h2>Meals that <span>travel</span> with you</h2>
+              <p>Complete combo meals in light pouches, ready wherever there is hot water. Jain combos included.</p>
+              <span class="hs-btn">Shop Travel Kits ${HS_ARROW}</span>
+            </div>
+            <div class="tk-pics" aria-hidden="true">
+              ${pics.map(p => `<span><img src="${thumbSrc(p.img)}" alt="" loading="lazy" decoding="async" onerror="this.src='cropped_logo.png'"></span>`).join('')}
+            </div>
+          </a>
+        </section>`;
+    }
+
+    // Travel Kits page: every combo, the Jain ones in their own group (the Jain switch does not hide anything here)
+    function renderTravelKitsView() {
+      const kits = PRODUCTS.filter(p => p.category === 'Combos');
+      const regular = kits.filter(p => !p.jain), jain = kits.filter(p => p.jain);
+      const group = (title, list) => list.length ? `
+        <div class="tkp-group">
+          <div class="section-header">
+            <h2 class="section-title">${title}</h2>
+            <span class="tkp-count">${list.length} kits</span>
+          </div>
+          <div class="product-grid">${list.map(renderCard).join('')}</div>
+        </div>` : '';
+      return `
+        <section class="tkp" aria-labelledby="tkpTitle">
+          <div class="tkp-hero">
+            <p class="hs-eyebrow">Travel Kits</p>
+            <h1 id="tkpTitle">Travel <span>Kits</span></h1>
+            <p>Complete combo meals in light pouches, made for flights, trains, treks and hostel rooms. Add hot water and a full plate is ready in minutes.</p>
+          </div>
+          ${group('All Travel Kits', regular)}
+          ${group('Jain Travel Kits', jain)}
+        </section>`;
+    }
+
+    // Homepage "Customer Stories in Action": one card per video in reels-data.js (window.HOME_REELS); a click opens the pop-up player
+    function reelCardHtml(r) {
+      return `
+              <div class="reel-card" data-video-id="${r.id}" title="Customer Review - ${r.tag}">
+                <img src="thumb_${r.id}.jpg" alt="Magic Meals Customer Review" class="reel-thumb-img" loading="lazy" decoding="async">
+                <div class="reel-top-overlay">
+                  <div class="reel-brand-badge">
+                    <img src="magic_meals_logo_saffron.png" alt="Magic Meals" class="reel-badge-logo">
+                    <div class="reel-badge-info">
+                      <span class="reel-badge-title">Customer Review</span>
+                      <span class="reel-badge-channel">Magic Meals</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="reel-shorts-badge">
+                  <span>⚡ Shorts</span>
+                </div>
+                <div class="reel-center-play">
+                  <div class="shorts-play-bubble">
+                    <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--white)"><polygon points="7 4 19 12 7 20 7 4"/></svg>
+                  </div>
+                </div>
+                <div class="reel-bottom-overlay">
+                  <span class="reel-dish-tag">${r.tag}</span>
+                </div>
+              </div>`;
+    }
+
+    // Home View
+    function renderHomeView() {
+      const bestSellers = PRODUCTS.filter(p => p.category !== 'Combos' && (!State.jainOnly || p.jain)).slice(0, 4);
+      const mostLoved = mostLovedProducts(bestSellers.map(p => p.id));
+
+      // the order of the homepage (client list, 1 Dec 2026): 1 animation, 2 freeze-drying, 3 best sellers, 4 categories, 5 most loved, 6 why different, 7 travel kits;
+      // then the customer videos and written reviews that were already here
+      return `
+        <!-- 1. Home hero slot: filled by heroes/home.js (heroes/switcher.js). Do not touch. -->
         <section id="hero-slot" data-hero-root></section>
         <div id="hiw-slot"></div>
 
-        <!-- Best Sellers Grid -->
         <div id="homepageSheet" class="homepage-sheet">
-        <!-- Best Sellers Grid -->
-        <section id="best-sellers" data-section="best-sellers" style="margin-top:0;">
+        ${renderFreezeDrying()}
+
+        <!-- 3. Best Sellers: 4 dishes -->
+        <section id="best-sellers" data-section="best-sellers" style="margin-top:56px;">
           <div class="section-header">
             <h2 class="section-title">Best Sellers</h2>
             <a class="view-all-link" data-go="shop" data-cat="All">See All Meals (${PRODUCTS.length}) →</a>
@@ -1834,62 +2019,22 @@
           </div>
         </section>
 
-        <!-- Money-Saving Combos -->
-        ${combos.length ? `
-          <section id="combos" style="margin-top:38px;">
-            <div class="section-header">
-              <h2 class="section-title">Value Combos <span class="title-badge">Save up to 15%</span></h2>
-              <a class="view-all-link" data-go="shop" data-cat="Combos">Browse All Combos →</a>
-            </div>
-            <div class="product-grid">
-              ${combos.map(renderCard).join('')}
-            </div>
-          </section>
-        ` : ''}
+        ${renderCategories()}
 
-        <!-- Why Freeze-Dried vs Normal Pouch -->
-        <section id="freeze-drying" data-section="freeze-drying" class="edu-section" style="margin-top:38px;">
+        <!-- 5. Most Loved: 4 dishes (most-loved.js) -->
+        <section id="most-loved" data-section="most-loved" style="margin-top:56px;">
           <div class="section-header">
-            <h2 class="section-title">The Magic of Freeze-Drying</h2>
+            <h2 class="section-title">Most Loved</h2>
+            <a class="view-all-link" data-go="shop" data-cat="All">Browse All Meals →</a>
           </div>
-          <div class="edu-grid">
-            <div class="edu-card">
-              <div class="edu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
-                  <circle cx="12" cy="12" r="9"/>
-                </svg>
-              </div>
-              <div>
-                <h4>98% Nutrient Retention</h4>
-                <p>Unlike thermal canning which destroys vitamins, freeze-drying gently sublimates ice crystals without breaking food fibers.</p>
-              </div>
-            </div>
-            <div class="edu-card">
-              <div class="edu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
-                  <path d="M9 12l2 2 4-4"/>
-                </svg>
-              </div>
-              <div>
-                <h4>Zero Chemical Preservatives</h4>
-                <p>Because there is 0% residual moisture, bacteria cannot survive naturally. 100% natural with no chemical preservatives.</p>
-              </div>
-            </div>
-            <div class="edu-card">
-              <div class="edu-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.3c.4-.2.6-.6.5-1.1z"/>
-                </svg>
-              </div>
-              <div>
-                <h4>Ultra Lightweight for Travel</h4>
-                <p>An 80g featherweight pouch yields a generous 260g hearty meal once hot water is poured in. Fits easily into hand luggage.</p>
-              </div>
-            </div>
+          <div class="product-grid">
+            ${mostLoved.map(renderCard).join('')}
           </div>
         </section>
+
+        ${renderWhyDifferent()}
+
+        ${renderTravelBanner()}
 
         
         <!-- Customer Stories in Action -->
@@ -1903,130 +2048,7 @@
             <button class="scroll-btn scroll-right" id="reelScrollRight" aria-label="Next customer review">&#10095;</button>
 
             <div class="reel-container" id="youtubeReelsContainer">
-              <!-- Card 1 -->
-              <div class="reel-card" data-video-id="stLqnv38SHk" title="Customer Review - Dal Khichdi">
-                <img src="thumb_stLqnv38SHk.jpg" alt="Magic Meals Customer Review" class="reel-thumb-img">
-                <div class="reel-top-overlay">
-                  <div class="reel-brand-badge">
-                    <img src="magic_meals_logo_saffron.png" alt="Magic Meals" class="reel-badge-logo">
-                    <div class="reel-badge-info">
-                      <span class="reel-badge-title">Customer Review</span>
-                      <span class="reel-badge-channel">Magic Meals</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="reel-shorts-badge">
-                  <span>⚡ Shorts</span>
-                </div>
-                <div class="reel-center-play">
-                  <div class="shorts-play-bubble">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--white)"><polygon points="7 4 19 12 7 20 7 4"/></svg>
-                  </div>
-                </div>
-                <div class="reel-bottom-overlay">
-                  <span class="reel-dish-tag">Comforting Dal Khichdi</span>
-                </div>
-              </div>
-
-              <!-- Card 2 -->
-              <div class="reel-card" data-video-id="FQu7hM1dFAA" title="Customer Review - Mumbai Misal">
-                <img src="thumb_FQu7hM1dFAA.jpg" alt="Magic Meals Customer Review" class="reel-thumb-img">
-                <div class="reel-top-overlay">
-                  <div class="reel-brand-badge">
-                    <img src="magic_meals_logo_saffron.png" alt="Magic Meals" class="reel-badge-logo">
-                    <div class="reel-badge-info">
-                      <span class="reel-badge-title">Customer Review</span>
-                      <span class="reel-badge-channel">Magic Meals</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="reel-shorts-badge">
-                  <span>⚡ Shorts</span>
-                </div>
-                <div class="reel-center-play">
-                  <div class="shorts-play-bubble">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--white)"><polygon points="7 4 19 12 7 20 7 4"/></svg>
-                  </div>
-                </div>
-                <div class="reel-bottom-overlay">
-                  <span class="reel-dish-tag">Mumbai Misal</span>
-                </div>
-              </div>
-
-              <!-- Card 3 -->
-              <div class="reel-card" data-video-id="248l3FWQ5ls" title="Customer Review - Gajar Ka Halwa">
-                <img src="thumb_248l3FWQ5ls.jpg" alt="Magic Meals Customer Review" class="reel-thumb-img">
-                <div class="reel-top-overlay">
-                  <div class="reel-brand-badge">
-                    <img src="magic_meals_logo_saffron.png" alt="Magic Meals" class="reel-badge-logo">
-                    <div class="reel-badge-info">
-                      <span class="reel-badge-title">Customer Review</span>
-                      <span class="reel-badge-channel">Magic Meals</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="reel-shorts-badge">
-                  <span>⚡ Shorts</span>
-                </div>
-                <div class="reel-center-play">
-                  <div class="shorts-play-bubble">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--white)"><polygon points="7 4 19 12 7 20 7 4"/></svg>
-                  </div>
-                </div>
-                <div class="reel-bottom-overlay">
-                  <span class="reel-dish-tag">Gajar Ka Halwa Dessert</span>
-                </div>
-              </div>
-
-              <!-- Card 4 -->
-              <div class="reel-card" data-video-id="hveTAhjX3zk" title="Customer Review - Dal Khichdi Pouch">
-                <img src="thumb_hveTAhjX3zk.jpg" alt="Magic Meals Customer Review" class="reel-thumb-img">
-                <div class="reel-top-overlay">
-                  <div class="reel-brand-badge">
-                    <img src="magic_meals_logo_saffron.png" alt="Magic Meals" class="reel-badge-logo">
-                    <div class="reel-badge-info">
-                      <span class="reel-badge-title">Customer Review</span>
-                      <span class="reel-badge-channel">Magic Meals</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="reel-shorts-badge">
-                  <span>⚡ Shorts</span>
-                </div>
-                <div class="reel-center-play">
-                  <div class="shorts-play-bubble">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--white)"><polygon points="7 4 19 12 7 20 7 4"/></svg>
-                  </div>
-                </div>
-                <div class="reel-bottom-overlay">
-                  <span class="reel-dish-tag">Comforting Dal Khichdi</span>
-                </div>
-              </div>
-
-              <!-- Card 5 -->
-              <div class="reel-card" data-video-id="D8cyKsu4w84" title="Customer Review - Travel Meals">
-                <img src="thumb_D8cyKsu4w84.jpg" alt="Magic Meals Customer Review" class="reel-thumb-img">
-                <div class="reel-top-overlay">
-                  <div class="reel-brand-badge">
-                    <img src="magic_meals_logo_saffron.png" alt="Magic Meals" class="reel-badge-logo">
-                    <div class="reel-badge-info">
-                      <span class="reel-badge-title">Customer Review</span>
-                      <span class="reel-badge-channel">Magic Meals</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="reel-shorts-badge">
-                  <span>⚡ Shorts</span>
-                </div>
-                <div class="reel-center-play">
-                  <div class="shorts-play-bubble">
-                    <svg viewBox="0 0 24 24" width="28" height="28" fill="var(--white)"><polygon points="7 4 19 12 7 20 7 4"/></svg>
-                  </div>
-                </div>
-                <div class="reel-bottom-overlay">
-                  <span class="reel-dish-tag">100% Homestyle Indian Taste</span>
-                </div>
-              </div>
+              ${(window.HOME_REELS || []).map(reelCardHtml).join('')}
             </div>
           </div>
         </section>
@@ -2130,18 +2152,21 @@
         const found = [];
         html.slice(start).split(/(?=<p><strong>)/).forEach(chunk => {
           const nm = chunk.match(/<p><strong>([^<]*)/), w = chunk.match(/Add\s+(\d+)\s?ml\s+(?:of\s+)?(?:(boiling|hot|cold)\s+)?water/i);
-          if (nm && w) found.push(`<strong>${nm[1].trim().replace(/^./, c => c.toUpperCase())}</strong>: ${w[1]} ml ${w[2] ? (w[2].toLowerCase() === 'cold' ? 'cold ' : 'hot ') : ''}water`);
+          if (nm && w) found.push(`<strong>${nm[1].trim().replace(/^./, c => c.toUpperCase())}</strong>: ${w[1]} ml ${w[2] ? (w[2].toLowerCase() === 'cold' ? 'cold ' : 'boiling ') : ''}water`);
         });
         return html.slice(0, start) + (found.length ? `<h3>Water to add</h3><p>${found.join('<br>')}</p>` : '');
       }
       const tail = html.slice(m.index + m[0].length), lines = [], re = /(?:<p><strong>([^<]*)<\/strong><\/p>)?\s*<ol>([\s\S]*?)<\/ol>/gi;
       let x;
       while ((x = re.exec(tail))) {
-        const w = x[2].match(/Add\s+(\d+)\s?ml\s+(hot|cold)\s+water/i);
+        const w = x[2].match(/Add\s+(\d+)\s?ml\s+(hot|boiling|cold)\s+water/i);
         if (w) lines.push((x[1] ? `<strong>${x[1]}</strong>: ` : '') + `${w[1]} ml ${w[2].toLowerCase()} water`);
       }
       return html.slice(0, m.index) + (lines.length ? `<h3>Water to add</h3><p>${lines.join('<br>')}</p>` : '');
     }
+
+    // the shared steps; Aam Ras is the one dish made with COLD water and a mixer (its pack says so), so it has its own wording (how-to-prepare.js coldSteps)
+    function prepSteps(p) { return p.id === 'aam-ras' && HOW_TO_PREPARE.coldSteps ? HOW_TO_PREPARE.coldSteps : HOW_TO_PREPARE.steps; }
 
     function renderProductView() {
       const p = PRODUCTS.find(x => x.id === State.productId) || PRODUCTS[0];
@@ -2289,7 +2314,7 @@
                   <span><span aria-hidden="true">🫕</span> How to Prepare:</span>
                 </h4>
                 <ol aria-labelledby="pdpPrepTitle" style="margin:0; padding-left:18px; font-size:13.5px; color:var(--text); line-height:1.7;">
-                  ${HOW_TO_PREPARE.steps.map(st => `<li>${st.text}</li>`).join('')}
+                  ${prepSteps(p).map(st => `<li>${st.text}</li>`).join('')}
                 </ol>
                 <p class="pdp-prep-note">${HOW_TO_PREPARE.note}</p>
               </div>
@@ -2325,7 +2350,7 @@
 
               <!-- Right: the four steps (same text as How to Prepare above; how-to-prepare.js) -->
               <div class="pdp-hiw-steps">
-                ${HOW_TO_PREPARE.steps.map((st, n) => `
+                ${prepSteps(p).map((st, n) => `
                 <div class="pdp-hiw-step">
                   <div class="pdp-hiw-step-num">${n + 1}</div>
                   <div class="pdp-hiw-step-info">
@@ -2713,6 +2738,8 @@
         if (window.MMVideo) window.MMVideo.observe(container);   // cooking video: starts muted when the card scrolls into view (videos/video-facade.js)
       } else if (State.view === 'byob') {
         container.innerHTML = renderByobView();
+      } else if (State.view === 'travel-kits') {
+        container.innerHTML = renderTravelKitsView();
       } else if (State.view === 'about') {
         container.innerHTML = '<div id="about-slot"></div>';   // about.js draws the page on "app:rendered"
       } else if (State.view === 'profile') {
@@ -2724,7 +2751,8 @@
       // browser tab title: the builder and the policy pages have their own, every other view keeps the site title
       document.title = State.view === 'policy' ? `${POLICIES[State.productId] || 'Policy'} | Magic Meals`
         : State.view === 'byob' ? `${BYOB_LABEL} | Magic Meals`
-        : State.view === 'about' ? 'About Us | Magic Meals' : BASE_TITLE;
+        : State.view === 'about' ? 'About Us | Magic Meals'
+        : State.view === 'travel-kits' ? 'Travel Kits | Magic Meals' : BASE_TITLE;
 
       // Update Header State (Transparent on Home, Solid on Shop, Product & BYOB views)
       document.body.dataset.view = State.view;
@@ -3315,7 +3343,7 @@
     }
 
     document.addEventListener('click', e => {
-      const target = e.target.closest('button, a, [data-go], [data-p], [data-cat], [data-byob-remove], [data-byob-add], [data-byob-size], [data-byob-cat], #mobileDrawerBackdrop');
+      const target = e.target.closest('button, a, .reel-card, [data-go], [data-p], [data-cat], [data-byob-remove], [data-byob-add], [data-byob-size], [data-byob-cat], #mobileDrawerBackdrop');
       if (!target) return;
 
       // product page: tap-to-play cooking video (videos/video-facade.js)
@@ -3802,6 +3830,10 @@
       }
       if (hash === 'about') {
         navigateTo('about');
+        return;
+      }
+      if (hash === 'travel-kits') {
+        navigateTo('travel-kits');
         return;
       }
       if (Object.prototype.hasOwnProperty.call(POLICIES, hash)) {

@@ -9,7 +9,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/index.html'
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 os.makedirs(os.path.join(HERE, 'audit', 'iphone'), exist_ok=True)
 SIZES = {'iphone14': (390, 664), 'iphone14-full': (390, 844), 'iphoneSE': (375, 667), 'iphone14ProMax': (430, 740), 'small320': (320, 568)}
-PAGES = [('home', '#home'), ('shop', '#shop'), ('byob', '#byob'), ('product', '#p-rajma-masala'), ('combo', '#p-comfort-combo-rajma-masala-jeera-rice-gajar-halwa'), ('about', '#about'), ('profile', '#profile'), ('policy', '#delivery-policy')]
+PAGES = [('home', '#home'), ('shop', '#shop'), ('byob', '#byob'), ('product', '#p-rajma-masala'), ('combo', '#p-comfort-combo-rajma-masala-jeera-rice-gajar-halwa'), ('about', '#about'), ('profile', '#profile'), ('travel', '#travel-kits'), ('policy', '#delivery-policy')]
 # headless Safari has no graphics chip: the 3D pouch viewer (three.js) and a local-only cross-site call then complain. A real iPhone has WebGL.
 NOISE = ('Failed to load resource', 'WebGL', 'pdp3d', 'three.min', 'getShaderPrecisionFormat', 'autoReset', 'access control checks')
 res = []
@@ -43,8 +43,8 @@ with sync_playwright() as pw:
             except Exception: pass
             pg.wait_for_timeout(2600)
             y = 0; hh = pg.evaluate('document.documentElement.scrollHeight')
-            while y < hh: pg.evaluate(f'window.scrollTo(0,{y})'); pg.wait_for_timeout(80); y += 500; hh = max(hh, pg.evaluate('document.documentElement.scrollHeight'))
-            pg.evaluate('window.scrollTo(0,0)'); pg.wait_for_timeout(600)
+            while y < hh: pg.evaluate(f"window.scrollTo({{top:{y},behavior:'instant'}})"); pg.wait_for_timeout(80); y += 500; hh = max(hh, pg.evaluate('document.documentElement.scrollHeight'))
+            pg.evaluate("window.scrollTo({top:0,behavior:'instant'})"); pg.wait_for_timeout(900)   # instant: the page has smooth scrolling, which on a long page is still gliding after 600 ms
             sw, iw = pg.evaluate('[document.documentElement.scrollWidth, window.innerWidth]')
             over = pg.evaluate(JS_OVER); fx = pg.evaluate(JS_FIXED)
             ok = sw <= iw + 1 and not over and (fx.get('tab') is None or fx['tab']['inside']) and (fx.get('whatsapp') is None or fx['whatsapp']['inside']) and fx.get('tabTextInside', True) is not False

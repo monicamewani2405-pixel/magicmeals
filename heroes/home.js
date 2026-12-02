@@ -44,7 +44,7 @@
   };
 
   var STEPS = window.HOW_TO_PREPARE.steps.map(function (s, i) {
-    return { name: s.title, desc: s.text, icon: [ICONS.tear, ICONS.pour, ICONS.water, ICONS.eat][i] };
+    return { name: s.title, desc: s.text, icon: [ICONS.water, ICONS.tear, ICONS.pour, ICONS.eat][i] };
   });
 
   function mountStaticHiw() {

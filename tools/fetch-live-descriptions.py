@@ -7,7 +7,8 @@ Reads the public WooCommerce Store API (no login), maps each prototype product i
     intro  first paragraph of the live short description (plain text)
     specs  [label, value] pairs from the short description (Net Weight, Rehydrated Weight, Cuisine Type, Shelf Life)
     html   the live long description, reduced to p / h3 / ul / ol / li / strong / br
-Text is copied word for word (only HTML attributes, empty paragraphs and non-breaking spaces are dropped).
+Text is copied word for word (only HTML attributes, empty paragraphs and non-breaking spaces are dropped), EXCEPT the preparation steps,
+which tools/water_first_steps.py rewrites so the boiling water goes in first (client change, 2 Dec 2026).
 Products with no live match are not written and keep their old text.
 """
 import html, json, re, sys, urllib.request
@@ -195,6 +196,12 @@ def main():
             steps += '<p><strong>%s</strong></p>%s' % (n, m.group(1))
         out[pid] = {'slug': None, 'placeholder': True, 'intro': intro, 'specs': [],
                     'html': '<h3>Preparation Instructions</h3>%s' % steps}
+
+    # client change 2 Dec 2026: the boiling water goes in first, then the contents (tools/water_first_steps.py)
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from water_first_steps import water_first
+    for v in out.values():
+        v['html'] = water_first(v['html'])
 
     bad = [k for k, v in out.items() if not v['intro'] or len(v['specs']) < 4 or '�' in json.dumps(v, ensure_ascii=False)]
     body = json.dumps(out, ensure_ascii=False, indent=1)
