@@ -6,6 +6,7 @@ import json, os, sys
 from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else 'http://localhost:8123/index.html'
 TEST_CFG = "window.MM_ANALYTICS = {ga4:'G-TEST000001', metaPixel:'111222333444555', googleAds:'AW-111111111', googleAdsPurchaseLabel:'AW-111111111/test', clarity:'', currency:'INR', hosts:[]};"
+GRANT = "try { localStorage.setItem('mm_consent', JSON.stringify({v: 'granted', t: Date.now()})); } catch (e) {}"
 res = []
 def check(n, ok, extra=''):
     res.append(bool(ok)); print(('PASS ' if ok else 'FAIL ') + n + ((' | ' + str(extra)) if extra else ''))
@@ -26,6 +27,7 @@ with sync_playwright() as pw:
     ctx.close()
     # 2. test ids: click through
     ctx = br.new_context(viewport={'width': 1280, 'height': 900}); pg = ctx.new_page(); errs = []; reqs = []
+    ctx.add_init_script(GRANT)
     pg.on('pageerror', lambda e: errs.append(str(e)[:100]))
     pg.route('**/analytics-config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=TEST_CFG))
     pg.route('**/*', lambda r: r.abort() if (any(k in r.request.url for k in ('googletagmanager.com', 'connect.facebook.net', 'clarity.ms')) or (r.request.resource_type == 'document' and 'localhost' not in r.request.url)) else r.fallback())   # also: the Checkout button leaves for Shopify, which the test must not follow
@@ -64,10 +66,48 @@ with sync_playwright() as pw:
     check('no page errors', not errs, errs[:2])
     ctx.close()
     # 3. a host that is not the shop: nothing is sent unless switched on
-    ctx = br.new_context(); pg = ctx.new_page()
+    ctx = br.new_context(); ctx.add_init_script(GRANT); pg = ctx.new_page()
     pg.route('**/analytics-config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=TEST_CFG.replace("hosts:[]", "hosts:['magicmeals.shop']")))
     pg.route('**/*', lambda r: r.abort() if any(k in r.request.url for k in ('googletagmanager.com', 'connect.facebook.net')) else r.fallback())
     pg.goto(BASE + '#home', wait_until='domcontentloaded'); pg.wait_for_timeout(4000)
     check('on localhost / preview addresses nothing is sent (hosts list)', len(ga_events(pg)) == 0 and len(fb_events(pg)) == 0)
+    ctx.close()
+    # 4. the cookie notice: nothing is sent before Accept; Accept starts tracking; No thanks stops it and the notice returns after 5 minutes
+    def fresh(init=None):
+        c = br.new_context(viewport={'width': 1280, 'height': 800}); 
+        if init: c.add_init_script(init)
+        q = c.new_page(); rq = []
+        q.route('**/analytics-config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=TEST_CFG))
+        q.route('**/*', lambda r: r.abort() if any(k in r.request.url for k in ('googletagmanager.com', 'connect.facebook.net')) else r.fallback())
+        q.on('request', lambda r: rq.append(r.url)); return c, q, rq
+    vis = "(() => { const c = document.querySelector('.cc-card'); return !!c && c.classList.contains('cc-open'); })()"
+    ctx, pg, rq = fresh(); pg.goto(BASE + '?mm_analytics=on#home', wait_until='domcontentloaded'); pg.wait_for_timeout(3500)
+    check('first visit: the cookie notice is shown and no tracker is requested before Accept', pg.evaluate(vis) and not any('googletagmanager' in u or 'facebook.net' in u for u in rq) and not ga_events(pg))
+    pg.click('.cc-yes'); pg.wait_for_timeout(2500)
+    check('Accept: notice goes, trackers are requested, the current page is counted', not pg.evaluate(vis) and any('googletagmanager.com/gtag/js' in u for u in rq) and any(e['name'] == 'page_view' for e in ga_events(pg)) and 'PageView' in [e['name'] for e in fb_events(pg)])
+    pg.reload(wait_until='domcontentloaded'); pg.wait_for_timeout(3000)
+    check('after Accept the notice does not come back on the next page load', not pg.evaluate(vis))
+    ctx.close()
+    ctx, pg, rq = fresh(); pg.goto(BASE + '?mm_analytics=on#home', wait_until='domcontentloaded'); pg.wait_for_timeout(2500)
+    pg.click('.cc-no'); pg.wait_for_timeout(1500)
+    check('No thanks: notice goes and still nothing is sent', not pg.evaluate(vis) and not any('googletagmanager' in u or 'facebook.net' in u for u in rq) and not ga_events(pg))
+    pg.reload(wait_until='domcontentloaded'); pg.wait_for_timeout(3500)
+    check('declined less than 5 minutes ago: not shown again yet', not pg.evaluate(vis))
+    ctx.close()
+    ctx, pg, rq = fresh("try { localStorage.setItem('mm_consent', JSON.stringify({v: 'declined', t: Date.now() - 301000})); } catch (e) {}"); pg.goto(BASE + '?mm_analytics=on#home', wait_until='domcontentloaded'); pg.wait_for_timeout(3000)
+    check('declined more than 5 minutes ago: the notice comes back (next visit)', pg.evaluate(vis))
+    ctx.close()
+    ctx, pg, rq = fresh(); pg.clock.install(); pg.goto(BASE + '?mm_analytics=on#home', wait_until='domcontentloaded'); pg.clock.fast_forward(2000); pg.wait_for_timeout(600)
+    pg.click('.cc-no'); pg.clock.fast_forward(1000); pg.wait_for_timeout(300); gone = not pg.evaluate(vis)
+    pg.clock.fast_forward(4 * 60 * 1000); pg.wait_for_timeout(300); still = not pg.evaluate(vis)
+    pg.clock.fast_forward(70 * 1000); pg.wait_for_timeout(800)
+    check('No thanks: hidden for 4 minutes, shown again after 5 minutes on the same page', gone and still and pg.evaluate(vis))
+    box = pg.evaluate("(() => { const r = document.querySelector('.cc-card').getBoundingClientRect(); return [r.left, window.innerHeight - r.bottom, r.width]; })()")
+    check('desktop placement: small card at the bottom-left, not full screen', box[0] < 40 and box[1] < 40 and box[2] <= 430, box)
+    ctx.close()
+    ctx = br.new_context(viewport={'width': 390, 'height': 800}); pg = ctx.new_page(); pg.route('**/analytics-config.js*', lambda r: r.fulfill(status=200, content_type='application/javascript', body=TEST_CFG))
+    pg.goto(BASE + '?mm_analytics=on#home', wait_until='domcontentloaded'); pg.wait_for_timeout(3000)
+    box = pg.evaluate("(() => { const r = document.querySelector('.cc-card').getBoundingClientRect(); return [r.left, r.width, innerHeight - r.bottom, document.documentElement.scrollWidth]; })()")
+    check('phone placement: full-width sheet at the bottom, no sideways scroll', box[0] == 0 and box[1] == 390 and box[2] <= 1 and box[3] <= 390, box)
     ctx.close(); br.close()
 print('ALL PASS' if all(res) else f'{res.count(False)} FAILED of {len(res)}')

@@ -1690,10 +1690,16 @@
       const judged = (dishes.length ? dishes : ids).map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean);
       return judged.length > 0 && judged.every(p => p.jain);
     }
+    // A cart of ONLY desserts says nothing about whether the buyer eats Jain (a dessert is Jain or not whatever the meal is), so then all four pouches are offered.
+    function cartOnlyDesserts() {
+      const dishes = Object.keys(State.cart).filter(k => (State.cart[k] || 0) > 0 && !k.startsWith('BYOB')).map(k => k.split('|')[0]).filter(id => !FREE_OFFER_IDS.includes(id)).map(id => PRODUCTS.find(x => x.id === id)).filter(Boolean);
+      return dishes.length > 0 && dishes.every(p => p.category === 'Desserts');
+    }
     function freeOfferState() {
       const gross = getCartSubtotal();
       const hasBox = Object.keys(State.cart).some(k => k.startsWith('BYOB'));
-      const jain = cartIsJain();
+      const unsure = cartOnlyDesserts();
+      const jain = !unsure && cartIsJain();
       // the cheapest Poha / Upma single in the cart is the one that would be free
       let key = null, value = 0;
       FREE_OFFER_IDS.forEach(id => {
@@ -1702,7 +1708,7 @@
       });
       // Shopify's Buy X get Y does not count the free pouch towards the spend: the REST of the cart must reach the threshold (checked live against the store)
       const base = gross - value;
-      const out = { active: !!(FREE_OFFER.enabled && (FREE_OFFER.automatic || FREE_OFFER.code)) && !hasBox, gross, base, jain, ids: jain ? FREE_OFFER.jain : FREE_OFFER.regular, reached: false, missing: Math.max(0, FREE_OFFER.threshold - base), key: null, value: 0, payable: gross };
+      const out = { active: !!(FREE_OFFER.enabled && (FREE_OFFER.automatic || FREE_OFFER.code)) && !hasBox, gross, base, jain, unsure, ids: unsure ? FREE_OFFER.regular.concat(FREE_OFFER.jain) : jain ? FREE_OFFER.jain : FREE_OFFER.regular, reached: false, missing: Math.max(0, FREE_OFFER.threshold - base), key: null, value: 0, payable: gross };
       if (!out.active) return out;
       out.reached = base >= FREE_OFFER.threshold;
       if (!out.reached) return out;

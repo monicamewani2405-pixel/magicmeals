@@ -66,6 +66,7 @@ with sync_playwright() as pw:
     w, h, mob = (1440, 900, False) if which == 'desktop' else (390, 844, True)
     print(f'=== {which}')
     ctx = br.new_context(viewport={'width': w, 'height': h}, is_mobile=mob, has_touch=mob, reduced_motion='reduce')
+    ctx.add_init_script("""try { localStorage.setItem('mm_consent', JSON.stringify({v: 'granted', t: Date.now()})); sessionStorage.setItem('mm_free_popup', JSON.stringify({t0: Date.now(), shown: 3})); } catch (e) {}""")   # the cookie notice and the 20 s offer pop-up must not cover the buttons these long tests click
     nav, errs, dialogs = [], [], []
     setup(ctx, nav)
     pg = ctx.new_page()
@@ -96,6 +97,12 @@ with sync_playwright() as pw:
     check('mixed cart (Jain + one regular dish): treated as regular, offers Kanda Poha and Upma', len(n) == 2 and all('Jain' not in x for x in n), str(n))
     cart({'jain-dal-makhani|1': 3, 'rawa-sheera|1': 2}); n = names()
     check('a Jain-friendly dessert alongside Jain dishes still counts as a Jain cart', len(n) == 2 and all('Jain' in x for x in n), str(n))
+    cart({'rawa-sheera|1': 6}); n = names()
+    check('a cart of ONLY desserts (cannot tell if Jain): all four are offered, Regular and Jain', len(n) == 4 and sum('Jain' in x for x in n) == 2 and 'FREE Poha or Upma' in pg.locator('#freeOfferBox').inner_text(), str(n))
+    cart({'gajar-halwa|1': 3, 'aam-ras|1': 2}); n = names()
+    check('desserts only, mixed kinds: still all four', len(n) == 4, str(n))
+    cart({'jain-dal-makhani|1': 3, 'rawa-sheera|1': 1}); cart({'rawa-sheera|1': 4, 'jain-dal-makhani|1': 3}); n = names()
+    check('desserts together with a Jain main dish is still a Jain cart (only Jain pair)', len(n) == 2 and all('Jain' in x for x in n), str(n))
     # ---- choosing and switching
     cart(REG)
     pg.locator('.fd-pick[data-fd-add="kanda-poha"]').click(); pg.wait_for_timeout(300)

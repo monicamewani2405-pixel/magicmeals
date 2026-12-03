@@ -1,0 +1,23 @@
+/* cookie-consent.css: the cookie notice (cookie-consent.js). Bottom-left card on desktop, full-width sheet on a phone. Only :root tokens;
+   it moves with transform + opacity only, and not at all for reduced motion. It sits above the WhatsApp button, which hides while the notice is open on a phone. */
+.cc-card {
+  position: fixed; left: 20px; bottom: 20px; z-index: 700; width: min(420px, calc(100vw - 40px));
+  display: grid; gap: 14px; padding: 18px 18px 16px; border-radius: var(--radius-lg); background: var(--white); color: var(--text);
+  border: 1px solid var(--border); box-shadow: var(--shadow-lg);
+  opacity: 0; transform: translateY(24px); visibility: hidden; transition: opacity 0.35s ease, transform 0.45s cubic-bezier(0.16, 1, 0.3, 1), visibility 0s linear 0.45s;
+}
+.cc-card.cc-open { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+.cc-text b { display: block; font-size: 16px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+.cc-text p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--text-muted); }
+.cc-text a { color: var(--brand-primary); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+.cc-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cc-btn { min-height: 46px; padding: 0 16px; border-radius: var(--radius-full); font: inherit; font-size: 14.5px; font-weight: 700; cursor: pointer; border: 1.5px solid var(--border); background: var(--white); color: var(--text); transition: background 0.2s ease, border-color 0.2s ease; }
+.cc-btn:hover { border-color: var(--text-muted); }
+.cc-yes { background: var(--brand-primary); border-color: var(--brand-primary); color: var(--white); }
+.cc-yes:hover { background: var(--brand-primary-dark); border-color: var(--brand-primary-dark); }
+.cc-btn:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
+@media (max-width: 768px) {
+  .cc-card { left: 0; right: 0; bottom: 0; width: auto; border-radius: var(--radius-lg) var(--radius-lg) 0 0; border-bottom: 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); }
+  body:has(.cc-card.cc-open) .whatsapp-float-btn { opacity: 0; pointer-events: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cc-card { transform: none; transition: opacity 0.2s ease; } }

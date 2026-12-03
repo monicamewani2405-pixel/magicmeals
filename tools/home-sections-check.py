@@ -16,6 +16,7 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(channel='chrome', headless=True)
     for mode, vp in (('desktop', {'width': 1440, 'height': 900}), ('phone', {'width': 390, 'height': 844})):
         ctx = br.new_context(viewport=vp, device_scale_factor=1); pg = ctx.new_page()
+        ctx.add_init_script("""try { localStorage.setItem('mm_consent', JSON.stringify({v: 'granted', t: Date.now()})); sessionStorage.setItem('mm_free_popup', JSON.stringify({t0: Date.now(), shown: 3})); } catch (e) {}""")   # the cookie notice and the 20 s offer pop-up must not cover the buttons these long tests click
         pg.on('console', lambda m: errs.append(m.text[:120]) if m.type == 'error' and 'Failed to load resource' not in m.text else None)
         pg.on('pageerror', lambda e: errs.append('PAGEERROR ' + str(e)[:120]))
         pg.goto(BASE + '#home', wait_until='domcontentloaded'); pg.wait_for_timeout(5500)

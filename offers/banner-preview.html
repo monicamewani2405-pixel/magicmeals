@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Poha / Upma banner: preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="free-breakfast-banner.css">
+<style>
+  body { padding: 28px 16px 60px; background: var(--bg-alt); }
+  h1 { max-width: 900px; margin: 0 auto 6px; font-size: 24px; }
+  .pv-p { max-width: 900px; margin: 0 auto 24px; color: var(--text-muted); }
+  .pv-row { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; align-items: flex-start; }
+  .pv-phone { width: 390px; max-width: 100%; }
+</style></head>
+<body>
+<h1>Free Poha / Upma banner: preview only (not on the site)</h1>
+<p class="pv-p">One banner for everyone: it is shown before anything is in the cart, so it always shows all four pouches. Desktop on the left, phone on the right.</p>
+<div id="out" class="pv-row"></div>
+<script src="free-breakfast-banner.js"></script>
+<script>
+  var h = MMFreeBreakfastBanner.html('all').replace(/src="pouch-art/g, 'src="../pouch-art');
+  document.getElementById('out').innerHTML = '<div style="flex:1 1 560px;max-width:760px">' + h + '</div><div class="pv-phone">' + h + '</div>';
+</script>
+</body></html>

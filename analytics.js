@@ -19,6 +19,9 @@
   var debug = forced === 'on';
   var CUR = C.currency || 'INR';
   var live = { ga: false, fb: false, ads: false };
+  var started = false;
+  // Cookie consent (cookie-consent.js): nothing is loaded and nothing is sent until the visitor has pressed Accept; "No thanks" or a later withdrawal stops sending again.
+  function consented() { try { var c = JSON.parse(window.localStorage.getItem('mm_consent') || 'null'); return !!(c && c.v === 'granted'); } catch (e) { return false; } }
   var lastRoute = '';
 
   function log() { if (debug && window.console) { var a = ['[analytics]'].concat([].slice.call(arguments)); console.log.apply(console, a); } }
@@ -59,7 +62,7 @@
 
   // main entry: window.MMTrack('add_to_cart', { items: [{item_id, item_name, item_category, item_variant, price, quantity}], value })
   function track(name, d) {
-    if (!enabled) return;
+    if (!enabled || !started || !consented()) return;
     d = d || {};
     safe(function () {
       var items = d.items || [], value = d.value;
@@ -140,11 +143,17 @@
     searchTimer = setTimeout(function () { track('search', { term: term.toLowerCase() }); }, 1200);
   }
 
-  loadGoogle(); loadMeta(); loadClarity();
-  if (enabled) {
+  function start() {
+    if (started || !enabled || !consented()) return;
+    started = true;
+    loadGoogle(); loadMeta(); loadClarity();
     document.addEventListener('app:rendered', onRendered);
     document.addEventListener('click', onClick, true);
     document.addEventListener('input', onInput, true);
     log('on for', host, '| GA4:', C.ga4 || '-', '| Meta:', C.metaPixel || '-', '| Ads:', C.googleAds || '-', '| Clarity:', C.clarity || '-');
+    onRendered();     // consent came after the page was shown: count the page the visitor is on
   }
+  document.addEventListener('mm:consent', start);
+  if (enabled && !consented()) log('waiting for the cookie notice: nothing is sent until Accept');
+  start();
 })();
