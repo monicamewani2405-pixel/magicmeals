@@ -26,16 +26,16 @@
     var stage = kind === 'all'
       ? '<div class="fb-stage fb-stage--all">' + group('regular', 'Regular', ['kanda-poha', 'upma']) + group('jain', 'Jain', ['jain-poha', 'jain-upma']) + '</div>'
       : '<div class="fb-stage fb-stage--pair">' + group(kind, '', kind === 'jain' ? ['jain-poha', 'jain-upma'] : ['kanda-poha', 'upma']) + '</div>';
-    var note = kind === 'all' ? 'Pick Regular or Jain: all four are free to choose from in your cart.' : kind === 'jain' ? 'Your cart is all Jain, so the free pouch is the Jain one.' : 'Pick Poha or Upma in your cart. Jain meals in your cart get the Jain pouch.';
+    var note = kind === 'all' ? 'Choose Regular or Jain in your cart.' : kind === 'jain' ? 'Your cart is all Jain, so the free pouch is the Jain one.' : 'Pick Poha or Upma in your cart. Jain meals in your cart get the Jain pouch.';
     return '<div class="fb-card fb-in fb-card--' + (kind === 'all' ? 'all' : 'pair') + '" role="dialog" aria-label="Something warm on us: free ' + what + ' on orders of 999 rupees and above">' +
       '<button type="button" class="fb-close" aria-label="Close">✕</button>' +
       '<div class="fb-top"><h2 class="fb-title">Something warm<br><em>on us</em></h2>' +
       '<p class="fb-sub">Shop for <b>₹999</b> &amp; above and get <span class="fb-free">1 FREE ' + what + '</span> with your order.</p></div>' +
       '<span class="fb-chip fb-chip--1">No Preservatives</span><span class="fb-chip fb-chip--2">Freeze Dried</span><span class="fb-chip fb-chip--3">100% Natural</span><span class="fb-chip fb-chip--4">No MSG</span>' +
       stage +
-      '<div class="fb-bar"><div class="fb-step"><span class="fb-n">1</span><div><b>Add your meals</b><small>Fill the cart with your favourites</small></div></div>' +
-      '<div class="fb-step"><span class="fb-n">2</span><div><b>Shop for ₹999 &amp; above</b><small>Offer unlocks in the cart</small></div></div>' +
-      '<div class="fb-step"><span class="fb-n">3</span><div><b>Pick your free pouch</b><small>Added at ₹0, no code needed</small></div></div></div>' +
+      '<div class="fb-bar"><div class="fb-step"><span class="fb-n">1</span><div><b>Add meals</b><small>Fill your cart</small></div></div>' +
+      '<div class="fb-step"><span class="fb-n">2</span><div><b>Reach ₹999</b><small>The offer unlocks</small></div></div>' +
+      '<div class="fb-step"><span class="fb-n">3</span><div><b>Pick your free one</b><small>Added at ₹0, no code</small></div></div></div>' +
       '<p class="fb-note">' + note + '</p>' +
       '<button type="button" class="fb-shop">Start shopping</button>' +
       '</div>';

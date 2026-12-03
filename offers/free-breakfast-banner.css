@@ -1,80 +1,82 @@
 /* =========================================================
-   offers/free-breakfast-banner.css: the "Something warm on us" offer poster (shop 999 and above, get 1 free Poha or Upma).
-   Same idea as the old dessert poster. NOT wired into the site yet: preview only (offers/banner-preview.html).
-   It adapts to the width of its own card (container query), so the same markup is the desktop poster and the phone poster.
-   Colours are :root tokens only; nothing here animates except a short entrance (opacity + transform, off for reduced motion).
+   offers/free-breakfast-banner.css: the "Something warm on us" offer poster (shop 999 and above, get 1 free Poha or Upma) and its pop-up frame.
+   Compact on purpose: at most 520 px wide, and it always fits inside the screen height (shrinks on short screens), centred.
+   It adapts to the width of its own card (container query), so the same markup works on desktop and phone.
+   Colours are :root tokens only; the only motion is a short entrance (opacity + transform, off for reduced motion).
    ========================================================= */
-.fb-card { container-type: inline-size; position: relative; width: min(760px, 100%); margin: 0 auto; border-radius: var(--radius-lg); overflow: hidden; background: var(--tint-rajma-masala); color: var(--ink-dal-makhani); box-shadow: var(--shadow-lg); isolation: isolate; text-align: center; font-family: var(--font-body); }
-.fb-close { position: absolute; top: 10px; right: 10px; z-index: 3; width: 40px; height: 40px; border: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--text); font-size: 18px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
+.fb-card { container-type: inline-size; position: relative; width: min(520px, 100%); margin: 0 auto; border-radius: var(--radius-lg); overflow: hidden; background: var(--tint-rajma-masala); color: var(--ink-dal-makhani); box-shadow: var(--shadow-lg); isolation: isolate; text-align: center; font-family: var(--font-body); }
+.fb-close { position: absolute; top: 8px; right: 8px; z-index: 3; width: 36px; height: 36px; border: 0; border-radius: var(--radius-full); background: var(--bg); color: var(--text); font-size: 16px; line-height: 1; cursor: pointer; box-shadow: var(--shadow-md); }
 .fb-close:focus-visible, .fb-shop:focus-visible { outline: 3px solid var(--brand-primary); outline-offset: 2px; }
-
-/* soft warm circles in the corners (decoration) */
 .fb-card::before, .fb-card::after { content: ''; position: absolute; z-index: -1; border-radius: 50%; background: var(--tint-dal-makhani); }
 .fb-card::before { width: 46%; aspect-ratio: 1; left: -16%; top: -26%; }
 .fb-card::after { width: 52%; aspect-ratio: 1; right: -18%; bottom: -30%; background: var(--tint-paneer-butter-masala); }
 
-.fb-top { padding: 34px 24px 6px; }
-.fb-title { margin: 0; font-size: clamp(30px, 9.4cqw, 66px); line-height: 0.98; font-weight: 800; letter-spacing: -0.035em; text-transform: uppercase; }
-.fb-title em { font-style: normal; display: inline-block; margin-top: 4px; padding: 0 0.16em; border-radius: 0.14em; background: var(--rating); color: var(--black); }
-.fb-sub { margin: 14px auto 0; max-width: 30em; font-size: clamp(14px, 3.1cqw, 20px); line-height: 1.4; font-weight: 500; }
+.fb-top { padding: 22px 20px 4px; }
+.fb-title { margin: 0; font-size: clamp(24px, 8cqw, 42px); line-height: 1; font-weight: 800; letter-spacing: -0.035em; text-transform: uppercase; }
+.fb-title em { font-style: normal; display: inline-block; margin-top: 3px; padding: 0 0.16em; border-radius: 0.14em; background: var(--rating); color: var(--black); }
+.fb-sub { margin: 10px auto 0; max-width: 30em; font-size: clamp(13px, 3.2cqw, 16px); line-height: 1.35; font-weight: 500; }
 .fb-sub b { font-weight: 800; }
 .fb-sub .fb-free { color: var(--veg-green); font-weight: 800; }
 
-/* the pouches */
-.fb-stage { position: relative; display: flex; justify-content: center; align-items: flex-end; gap: 3cqw; padding: 18px 6cqw 0; min-height: 40cqw; }
-.fb-group { display: grid; justify-items: center; gap: 8px; min-width: 0; }
-.fb-group-label { font-size: clamp(11px, 1.9cqw, 13px); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 12px; border-radius: var(--radius-full); background: var(--white); border: 1px solid var(--border); }
+/* the four pouches */
+.fb-stage { display: flex; justify-content: center; align-items: flex-end; gap: 3cqw; padding: 12px 4cqw 0; }
+.fb-group { display: grid; justify-items: center; gap: 6px; min-width: 0; }
+.fb-group-label { font-size: clamp(10px, 2.4cqw, 12px); font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; padding: 3px 10px; border-radius: var(--radius-full); background: var(--white); border: 1px solid var(--border); }
 .fb-group--jain .fb-group-label { background: var(--veg-green); border-color: var(--veg-green); color: var(--white); }
 .fb-pouches { display: flex; align-items: flex-end; justify-content: center; gap: 1.2cqw; }
-.fb-pouch { position: relative; display: grid; justify-items: center; gap: 4px; margin: 0; }
-.fb-pouch img { display: block; width: 100%; height: auto; filter: none; }
-.fb-pouch figcaption { font-size: clamp(11px, 2.1cqw, 14px); font-weight: 800; line-height: 1.2; }
-/* sizes: two pouches (one pair) big, four pouches (both pairs) smaller */
-.fb-stage--pair .fb-pouch { width: 25cqw; }
-.fb-stage--pair .fb-pouch:first-child { transform: rotate(-4deg); }
-.fb-stage--pair .fb-pouch:last-child { transform: rotate(4deg); }
-.fb-stage--all .fb-pouch { width: 17.5cqw; }
-.fb-stage--all .fb-group--regular .fb-pouch:first-child, .fb-stage--all .fb-group--jain .fb-pouch:first-child { transform: rotate(-3deg); }
-.fb-stage--all .fb-pouch:last-child { transform: rotate(3deg); }
-.fb-free-tag { position: absolute; top: 4%; right: -8%; z-index: 2; width: 17%; aspect-ratio: 1; min-width: 40px; display: grid; place-items: center; border-radius: 50%; background: var(--veg-green); color: var(--white); font-size: clamp(10px, 2.3cqw, 15px); font-weight: 800; letter-spacing: 0.04em; transform: rotate(10deg); box-shadow: var(--shadow-md); }
+.fb-pouch { position: relative; display: grid; justify-items: center; gap: 3px; margin: 0; }
+.fb-pouch img { display: block; width: 100%; height: auto; }
+.fb-pouch figcaption { font-size: clamp(10px, 2.4cqw, 12px); font-weight: 800; line-height: 1.2; }
+.fb-stage--all .fb-pouch { width: 19cqw; max-height: none; }
+.fb-stage--all .fb-group .fb-pouch:first-child { transform: rotate(-3deg); }
+.fb-stage--all .fb-group .fb-pouch:last-child { transform: rotate(3deg); }
+.fb-stage--pair .fb-pouch { width: 26cqw; }
+.fb-free-tag { position: absolute; top: 4%; right: -8%; z-index: 2; width: 17%; aspect-ratio: 1; min-width: 34px; display: grid; place-items: center; border-radius: 50%; background: var(--veg-green); color: var(--white); font-size: clamp(9px, 2.4cqw, 12px); font-weight: 800; letter-spacing: 0.04em; transform: rotate(10deg); box-shadow: var(--shadow-md); }
+.fb-chip { display: none; }
 
-/* floating claims (desktop poster only) */
-.fb-chip { position: absolute; z-index: 1; padding: 7px 16px; border-radius: var(--radius-full); background: var(--tint-dal-makhani); border: 1px solid var(--border); font-size: 13px; font-weight: 700; display: none; }
-.fb-chip--1 { left: 6%; top: 47%; transform: rotate(-5deg); }
-.fb-chip--2 { left: 4%; top: 60%; transform: rotate(3deg); }
-.fb-chip--3 { right: 6%; top: 45%; transform: rotate(4deg); }
-.fb-chip--4 { right: 4%; top: 58%; transform: rotate(-4deg); }
-@container (min-width: 620px) { .fb-card--pair .fb-chip { display: block; } }
-
-/* the steps bar */
-.fb-bar { position: relative; z-index: 1; margin: 18px 5cqw 12px; padding: 16px 18px; border-radius: var(--radius-md); background: var(--ink-dal-makhani); color: var(--white); display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; text-align: left; }
-.fb-step { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 10px; min-width: 0; }
-.fb-step + .fb-step { border-left: 1px solid rgb(var(--white-rgb) / 0.3); padding-left: 14px; }
-.fb-n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--rating); color: var(--black); font-weight: 800; font-size: 14px; }
-.fb-step b { display: block; font-size: clamp(11.5px, 2.1cqw, 14px); font-weight: 800; letter-spacing: 0.02em; text-transform: uppercase; line-height: 1.2; }
-.fb-step small { display: block; font-size: clamp(11px, 1.9cqw, 12.5px); line-height: 1.3; color: rgb(var(--white-rgb) / 0.82); }
-.fb-note { margin: 0 5cqw 14px; font-size: clamp(12px, 2.2cqw, 14px); font-weight: 600; }
-.fb-shop { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; margin: 0 auto 24px; padding: 0 28px; border: 0; border-radius: var(--radius-full); background: var(--brand-primary); color: var(--white); font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
+/* the steps bar: three short steps side by side */
+.fb-bar { position: relative; z-index: 1; margin: 12px 4cqw 8px; padding: 10px 12px; border-radius: var(--radius-md); background: var(--ink-dal-makhani); color: var(--white); display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; text-align: left; }
+.fb-step { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 7px; min-width: 0; }
+.fb-step + .fb-step { border-left: 1px solid rgb(var(--white-rgb) / 0.3); padding-left: 10px; }
+.fb-n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--rating); color: var(--black); font-weight: 800; font-size: 12px; }
+.fb-step b { display: block; font-size: clamp(10.5px, 2.5cqw, 12.5px); font-weight: 800; letter-spacing: 0.01em; text-transform: uppercase; line-height: 1.2; }
+.fb-step small { display: block; font-size: 11px; line-height: 1.25; color: rgb(var(--white-rgb) / 0.82); }
+.fb-note { margin: 0 4cqw 10px; font-size: clamp(11.5px, 2.6cqw, 13px); font-weight: 600; line-height: 1.35; }
+.fb-shop { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; margin: 0 auto 18px; padding: 0 26px; border: 0; border-radius: var(--radius-full); background: var(--brand-primary); color: var(--white); font: inherit; font-size: 15px; font-weight: 800; cursor: pointer; }
 .fb-shop:hover { background: var(--brand-primary-dark); }
 
-/* phone width: the steps stack */
-@container (max-width: 520px) {
-  .fb-top { padding: 38px 18px 4px; }
-  .fb-stage { padding-left: 4cqw; padding-right: 4cqw; gap: 2cqw; }
-  .fb-stage--pair .fb-pouch { width: 30cqw; }
-  .fb-stage--all .fb-pouch { width: 20cqw; }
-  .fb-bar { grid-template-columns: 1fr; gap: 10px; margin: 16px 4cqw 14px; }
-  .fb-step + .fb-step { border-left: 0; padding-left: 0; border-top: 1px solid rgb(var(--white-rgb) / 0.22); padding-top: 10px; }
-  .fb-note { margin: 0 5cqw 14px; }
+/* narrow card (phones): the small lines under the step titles go, everything else stays */
+@container (max-width: 440px) {
+  .fb-top { padding: 20px 14px 2px; }
+  .fb-stage { padding-left: 3cqw; padding-right: 3cqw; gap: 2cqw; }
+  .fb-stage--all .fb-pouch { width: 20.5cqw; }
+  .fb-step small { display: none; }
+  .fb-step { grid-template-columns: 1fr; justify-items: start; gap: 4px; }
+  .fb-bar { padding: 9px 10px; gap: 8px; }
+  .fb-step + .fb-step { padding-left: 8px; }
+}
+
+/* the pop-up frame: centred, never taller than the screen */
+.fb-pop { position: fixed; inset: 0; z-index: 230; display: none; align-items: center; justify-content: center; padding: 12px; background: rgb(var(--black-rgb) / 0.6); overflow-y: auto; overscroll-behavior: contain; }
+.fb-pop.open { display: flex; }
+.fb-pop .fb-card { margin: auto; max-height: calc(100dvh - 24px); }
+body:has(.fb-pop.open) .whatsapp-float-btn { opacity: 0; pointer-events: none; }
+/* short screens (small phones, landscape): trim the heights so the whole poster is still visible */
+@media (max-height: 720px) {
+  .fb-pop .fb-top { padding-top: 14px; }
+  .fb-pop .fb-note { display: none; }
+  .fb-pop .fb-sub { margin-top: 6px; }
+  .fb-pop .fb-stage { padding-top: 8px; }
+  .fb-pop .fb-shop { margin-bottom: 12px; min-height: 40px; }
+  .fb-pop .fb-bar { margin-top: 8px; }
+}
+@media (max-height: 600px) {
+  .fb-pop .fb-group-label { display: none; }
+  .fb-pop .fb-stage--all .fb-pouch { width: 15cqw; }
+  .fb-pop .fb-title { font-size: clamp(20px, 6.4cqw, 30px); }
+  .fb-pop .fb-sub { font-size: 12.5px; margin-top: 4px; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .fb-card.fb-in { animation: fbIn 0.35s ease-out; }
   @keyframes fbIn { from { opacity: 0; transform: translateY(14px) scale(0.98); } to { opacity: 1; transform: none; } }
 }
-
-/* ---------- the pop-up around the poster (offers/free-breakfast-popup.js) ---------- */
-.fb-pop { position: fixed; inset: 0; z-index: 230; display: none; align-items: center; justify-content: center; padding: 16px; background: rgb(var(--black-rgb) / 0.6); overflow-y: auto; overscroll-behavior: contain; }
-.fb-pop.open { display: flex; }
-.fb-pop .fb-card { margin: auto; }
-body:has(.fb-pop.open) .whatsapp-float-btn { opacity: 0; pointer-events: none; }
-@media (max-width: 600px) { .fb-pop { padding: 12px 12px calc(12px + env(safe-area-inset-bottom, 0px)); } }
