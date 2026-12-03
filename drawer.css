@@ -1,0 +1,90 @@
+/* drawer.css: the phone menu (the burger button opens #mobileDrawer). Photo tiles for Shop / Build Your Box / About Us, a row of collection circles,
+   and the account / WhatsApp / social strip. Only :root tokens from style.css; motion is transform + opacity and is switched off for reduced motion. */
+
+.hamburger-btn svg { display: block; }
+.hamburger-btn:hover svg line:last-child { transform: translateX(6px); }
+.hamburger-btn svg line { transition: transform 0.25s ease; }
+
+.mobile-drawer { background: var(--white); width: min(88vw, 380px); max-width: none; border-radius: 0 var(--radius-lg) var(--radius-lg) 0; overflow: hidden; }
+.mobile-drawer .mobile-drawer-header { justify-content: space-between; padding: 18px 18px 6px; }
+.drawer-logo { height: 38px; width: auto; display: block; }
+.mobile-drawer .drawer-close-btn { background: var(--bg-alt); color: var(--text); font-size: 0; }
+.mobile-drawer .drawer-close-btn svg { width: 18px; height: 18px; }
+.mobile-drawer .mobile-drawer-body { justify-content: flex-start; align-items: stretch; padding: 10px 18px 28px; gap: 0; }
+.mobile-drawer .mobile-categories-list { align-items: stretch; justify-content: flex-start; gap: 12px; }
+
+/* the three photo tiles */
+.mobile-drawer .drawer-tile {
+  position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; width: 100%; height: 112px; min-height: 0; padding: 16px 16px 14px;
+  border: 0; border-radius: 20px; overflow: hidden; background: var(--bg-alt); color: var(--white); text-align: left; cursor: pointer; isolation: isolate;
+  font-size: inherit; transform: none; box-shadow: var(--shadow-sm);
+}
+.mobile-drawer .drawer-tile:hover, .mobile-drawer .drawer-tile.active { color: var(--white); transform: none; padding-left: 16px; }
+.mobile-drawer .drawer-tile.active { box-shadow: 0 0 0 3px var(--brand-primary), var(--shadow-md); }
+.drawer-tile-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.drawer-tile::before { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgb(var(--black-rgb) / 0.68) 0%, rgb(var(--black-rgb) / 0.32) 58%, rgb(var(--black-rgb) / 0.06) 100%); }
+.drawer-tile:hover .drawer-tile-img { transform: scale(1.07); }
+.drawer-tile-text { display: grid; gap: 2px; min-width: 0; }
+.drawer-tile-text b { font-size: 24px; font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
+.drawer-tile-text small { font-size: 12.5px; font-weight: 600; line-height: 1.35; color: rgb(var(--white-rgb) / 0.88); }
+.drawer-tile-go { flex-shrink: 0; width: 36px; height: 36px; border-radius: 50%; background: var(--white); color: var(--brand-primary-dark); display: flex; align-items: center; justify-content: center; transition: transform 0.25s ease; }
+.drawer-tile-go svg { width: 18px; height: 18px; display: block; }
+.drawer-tile:hover .drawer-tile-go { transform: translateX(3px); }
+
+/* collections */
+.drawer-label { margin: 22px 2px 10px; font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brand-primary); }
+.drawer-cols { display: flex; gap: 14px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 8px; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding: 0 18px; }
+.drawer-cols::-webkit-scrollbar { display: none; }
+.drawer-col { flex: 0 0 68px; display: grid; justify-items: center; gap: 6px; text-decoration: none; color: var(--text); scroll-snap-align: start; cursor: pointer; }
+.drawer-col span.c { position: relative; width: 64px; height: 64px; border-radius: 50%; overflow: hidden; background: var(--bg-alt); border: 2px solid var(--white); box-shadow: 0 0 0 2px var(--border); transition: box-shadow 0.2s ease; }
+.drawer-col:hover span.c { box-shadow: 0 0 0 2px var(--brand-primary); }
+.drawer-col span.c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.drawer-col span.c.split img:first-child { clip-path: inset(0 50% 0 0); }
+.drawer-col span.c.split img:last-child { clip-path: inset(0 0 0 50%); }
+.drawer-col span.c.split::after { content: ''; position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; margin-left: -1px; background: var(--white); }
+.drawer-col b { font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; }
+
+/* account, WhatsApp, social */
+.drawer-foot { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--border); display: grid; gap: 14px; }
+.drawer-pills { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.drawer-pill {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 0 12px; border-radius: var(--radius-full); font-size: 14px; font-weight: 700; text-decoration: none; cursor: pointer;
+  border: 1.5px solid var(--border); background: var(--white); color: var(--text); transition: border-color 0.2s ease, background 0.2s ease;
+}
+.drawer-pill:hover { border-color: var(--brand-primary); background: var(--brand-primary-tint); }
+.drawer-pill svg { width: 18px; height: 18px; display: block; flex-shrink: 0; }
+.drawer-pill--wa { background: var(--whatsapp); border-color: var(--whatsapp); color: var(--white); }
+.drawer-pill--wa:hover { background: var(--whatsapp-dark); border-color: var(--whatsapp-dark); }
+.drawer-social { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.drawer-social a { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: var(--bg-alt); color: var(--text); transition: background 0.2s ease, color 0.2s ease; }
+.drawer-social a:hover { background: var(--brand-primary); color: var(--white); }
+.drawer-social svg { width: 18px; height: 18px; display: block; }
+
+/* the content slides in one piece after the other when the menu opens */
+.mobile-drawer .drawer-tile, .mobile-drawer .drawer-label, .mobile-drawer .drawer-cols, .mobile-drawer .drawer-foot { opacity: 0; transform: translateX(-14px); transition: opacity 0.4s ease, transform 0.5s cubic-bezier(0.16, 1, 0.3, 1); }
+.mobile-drawer.open .drawer-tile, .mobile-drawer.open .drawer-label, .mobile-drawer.open .drawer-cols, .mobile-drawer.open .drawer-foot { opacity: 1; transform: none; }
+.mobile-drawer.open .drawer-tile:nth-child(1) { transition-delay: 0.10s; }
+.mobile-drawer.open .drawer-tile:nth-child(2) { transition-delay: 0.17s; }
+.mobile-drawer.open .drawer-tile:nth-child(3) { transition-delay: 0.24s; }
+.mobile-drawer.open .drawer-label { transition-delay: 0.30s; }
+.mobile-drawer.open .drawer-cols { transition-delay: 0.34s; }
+.mobile-drawer.open .drawer-foot { transition-delay: 0.40s; }
+@media (prefers-reduced-motion: reduce) {
+  .mobile-drawer .drawer-tile, .mobile-drawer .drawer-label, .mobile-drawer .drawer-cols, .mobile-drawer .drawer-foot { opacity: 1; transform: none; transition: none; }
+  .drawer-tile-img, .drawer-tile-go, .hamburger-btn svg line { transition: none; }
+}
+@media (max-height: 640px) { .mobile-drawer .drawer-tile { height: 92px; } .drawer-tile-text b { font-size: 21px; } }
+
+/* scrolling: the panel is as tall as the real visible screen (so it never hides its lower part behind the browser bars), its content scrolls inside it,
+   and a swipe that reaches the end stays in the panel instead of moving the page behind it */
+.mobile-drawer { height: 100vh; height: 100dvh; bottom: auto; overscroll-behavior: contain; }
+.mobile-drawer .mobile-drawer-header { flex: 0 0 auto; }
+.mobile-drawer .mobile-drawer-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+.mobile-drawer-backdrop { touch-action: none; overscroll-behavior: contain; }
+html.menu-open, html.menu-open body { overflow: hidden; overscroll-behavior: none; }
+
+/* Safari squashed the collections row (a scroll container may shrink to nothing inside a column that is too tall): nothing in the panel may shrink,
+   so the panel's own content scrolls instead */
+.mobile-drawer .mobile-drawer-body > *, .mobile-drawer .mobile-categories-list > *, .mobile-drawer .drawer-foot > * { flex-shrink: 0; }
+.mobile-drawer .drawer-cols { min-height: 96px; flex: 0 0 auto; }
+.mobile-drawer .drawer-tile { flex: 0 0 auto; }

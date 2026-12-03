@@ -92,6 +92,8 @@ def build():
     head = html[html.index('<head>') + 6:html.index('</head>')]
     title = re.search(r'<title>.*?</title>', head, re.S).group(0)
     desc = re.search(r'<meta name="description"[^>]*>', head).group(0)
+    ver = re.search(r'<meta name="google-site-verification"[^>]*>', head)   # Google Search Console ownership tag: it must stay in the theme
+    if ver: desc += ver.group(0)
     fonts = [l.strip() for l in head.split('\n') if 'fonts.g' in l]
     fonts += [l.strip() for l in head.split('\n') if 'api.razorpay.com' in l or 'checkout.razorpay.com' in l]   # checkout: early connections to Razorpay (the store itself is the page's own address)
     icon = '<link rel="icon" type="image/png" href="' + cdn('cropped_logo.png') + '">'

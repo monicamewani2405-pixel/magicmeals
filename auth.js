@@ -236,7 +236,7 @@
   function onGoogle(resp) {
     say('Signing you in with Google…');
     api('google', 'POST', { credential: resp && resp.credential }).then(function (r) {
-      if (r.status === 200 && r.body.ok) signedIn(r.body.user, 'Signed in with Google.');
+      if (r.status === 200 && r.body.ok) { signedIn(r.body.user, 'Signed in with Google.'); if (window.MMTrack) window.MMTrack('login', { method: 'google' }); }
       else if (r.status === 429) lockout($(FORMS[view] || 'signInForm'), r.body.retryAfter || 60);
       else say(r.body.message || 'Google sign-in failed. Please try again.', 'error');
     }).catch(function () { say('Could not reach the server. Check your connection and try again.', 'error'); });
@@ -282,7 +282,7 @@
     var f = fields(form);
     if (form.id === 'signInForm') {
       if (!validate(form, { email: rEmail, password: function (v) { return v ? '' : 'Enter your password.'; } })) return;
-      submit(form, 'login', { email: f.email.trim(), password: f.password, remember: f.remember }, function (b) { form.reset(); signedIn(b.user, 'Welcome back!'); });
+      submit(form, 'login', { email: f.email.trim(), password: f.password, remember: f.remember }, function (b) { form.reset(); signedIn(b.user, 'Welcome back!'); if (window.MMTrack) window.MMTrack('login', { method: 'email' }); });
     } else if (form.id === 'signUpForm') {
       if (!validate(form, {
         name: function (v) { return v ? '' : 'Enter your name.'; },
@@ -290,7 +290,7 @@
         phone: function (v) { return /^(\+?91|0)?[\s-]?[6-9]\d{4}[\s-]?\d{5}$/.test(v) ? '' : 'Enter a 10-digit mobile number.'; },
         password: function (v) { return v.length >= 8 && v.length <= 40 ? '' : 'Password must be 8 to 40 characters.'; }
       })) return;
-      submit(form, 'signup', { name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), password: f.password, website: f.website }, function (b) { form.reset(); signedIn(b.user, 'Welcome to Magic Meals! Your account is ready.'); });
+      submit(form, 'signup', { name: f.name.trim(), email: f.email.trim(), phone: f.phone.trim(), password: f.password, website: f.website }, function (b) { form.reset(); signedIn(b.user, 'Welcome to Magic Meals! Your account is ready.'); if (window.MMTrack) window.MMTrack('sign_up', { method: 'email' }); });
     } else {
       if (!validate(form, { email: rEmail })) return;
       submit(form, 'recover', { email: f.email.trim(), website: f.website }, function (b) { say(b.message, 'ok'); });

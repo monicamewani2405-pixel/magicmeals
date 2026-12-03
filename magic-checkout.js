@@ -141,12 +141,25 @@
     var focus = sh.card.querySelector('a.thanks-btn, button'); if (focus) { try { focus.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }
   }
 
+  // analytics.js: one Purchase per order (a page reload or a second render never counts twice)
+  function trackPurchase(j, summary) {
+    try {
+      if (!window.MMTrack || !j || !j.orderName) return;
+      var key = 'mm_purchase_' + j.orderName; try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, '1'); } catch (e) { /* storage blocked: tracked anyway */ }
+      var lines = (summary && summary.lines) || [];
+      window.MMTrack('purchase', {
+        transaction_id: j.orderName, value: summary && summary.total != null ? summary.total : undefined,
+        items: lines.map(function (l) { return { item_id: l.id, item_name: l.title, item_variant: l.pack, price: l.price, quantity: l.qty }; })
+      });
+    } catch (e) { /* tracking must never break the thank-you page */ }
+  }
+
   function onPaid(resp) {
     var summary = lastSummary, sh = thanksShell();
     var wait = h('div', 'thanks-wait'); wait.appendChild(h('div', 'thanks-spin')); wait.appendChild(h('p', null, 'Payment received. Confirming your order...')); sh.card.appendChild(wait);
     complete(resp, 4).then(function (j) {
       clearSite();
-      if (j) { renderThanks(sh, j, summary); return; }
+      if (j) { trackPurchase(j, summary); renderThanks(sh, j, summary); return; }
       stripCard(sh);
       var box = h('div', 'thanks-wait thanks-wait-lost');
       box.appendChild(h('h1', 'thanks-title', 'We received your payment'));

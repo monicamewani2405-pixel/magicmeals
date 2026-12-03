@@ -1643,6 +1643,23 @@
       return product.price;
     }
 
+    // ---- Analytics bridge (analytics.js): items in Google Analytics / Meta shape. Read-only; nothing here changes the cart or the page.
+    const PACK_NAME = { '1': 'Single', '3': 'Pack of 3', '5': 'Pack of 5', '6': 'Pack of 6', '7': 'Pack of 7' };
+    function trackLine(key, qty) {
+      if (key.startsWith('BYOB')) {
+        const b = (State.byobBundles || {})[key];
+        return b ? { item_id: key, item_name: b.title || 'Build Your Box', item_category: 'Build Your Box', item_variant: (b.size || '') + ' meals', price: b.price, quantity: qty } : null;
+      }
+      const [id, pack] = key.split('|'), p = PRODUCTS.find(x => x.id === id);
+      return p ? { item_id: p.id, item_name: p.title, item_category: p.category, item_variant: PACK_NAME[pack || '1'] || ('Pack of ' + pack), price: calcPrice(p, pack || '1'), quantity: qty } : null;
+    }
+    function trackCart() { return Object.entries(State.cart).filter(([, q]) => q > 0).map(([k, q]) => trackLine(k, q)).filter(Boolean); }
+    function trackAdd(key, qty) { const it = trackLine(key, qty); if (it && window.MMTrack) window.MMTrack('add_to_cart', { items: [it] }); }
+    window.MMAnalyticsData = {
+      view: () => ({ view: State.view, productId: State.productId, category: State.selectedCategory }),
+      product: id => { const p = PRODUCTS.find(x => x.id === id); return p ? trackLine(p.id + '|1', 1) : null; }
+    };
+
     function getCartTotalCount() {
       return Object.values(State.cart).reduce((sum, q) => sum + q, 0);
     }
@@ -3003,6 +3020,7 @@
       drawer.classList.toggle('open', isOpen);
       overlay.classList.toggle('open', isOpen);
       document.body.style.overflow = isOpen ? 'hidden' : '';
+      if (isOpen && window.MMTrack && getCartTotalCount() > 0) window.MMTrack('view_cart', { items: trackCart(), value: getCartSubtotal() });   // analytics.js
       if (isOpen && window.MagicDirect && (window.SHOPIFY_CONFIG || {}).directMagic) window.MagicDirect.warm();   // payment script + order service get ready before "Checkout" is pressed
     }
 
@@ -3084,6 +3102,7 @@
         drawer.classList.add('open');
         backdrop.classList.add('open');
         document.body.style.overflow = 'hidden';
+        document.documentElement.classList.add('menu-open');   // iPhone Safari ignores overflow:hidden on the body alone: the page itself is locked too (drawer.css)
         const closeBtn = document.getElementById('mobileMenuCloseBtn');
         if (closeBtn) closeBtn.focus();
       }
@@ -3096,6 +3115,7 @@
         drawer.classList.remove('open');
         backdrop.classList.remove('open');
         document.body.style.overflow = '';
+        document.documentElement.classList.remove('menu-open');
         if (lastFocusedBeforeDrawer && typeof lastFocusedBeforeDrawer.focus === 'function') {
           lastFocusedBeforeDrawer.focus();
         }
@@ -3343,6 +3363,7 @@
         if (window.MMStock.packSoldOut(soldId, soldPack || '1')) { showToast('Sorry, this one is sold out right now.'); return; }
       }
       State.cart[itemKey] = (State.cart[itemKey] || 0) + delta;
+      if (delta > 0) trackAdd(itemKey, delta);   // analytics.js
       if (State.cart[itemKey] <= 0) {
         delete State.cart[itemKey];
       }
@@ -3514,6 +3535,7 @@
         };
 
         State.cart[bundleKey] = 1;
+        trackAdd(bundleKey, 1);   // analytics.js
         const carton = document.getElementById('byobCarton') || target;
         flyToCart(carton);
         showToast(`Added ${boxTitle} to cart!`);
@@ -3692,6 +3714,8 @@
         showToast(`Minimum order value is ${formatINR(MIN_ORDER_VALUE)}. Add ${formatINR(MIN_ORDER_VALUE - getCartSubtotal())} more.`);
         return;
       }
+
+      if (window.MMTrack) window.MMTrack('begin_checkout', { items: trackCart(), value: getCartSubtotal() });   // analytics.js
 
       // Check if token is still placeholder
       if (!token || token.includes('PASTE_YOUR_PUBLIC_STOREFRONT_TOKEN') || token.trim() === '') {

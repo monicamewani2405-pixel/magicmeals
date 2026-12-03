@@ -118,6 +118,7 @@
     }).catch(function () { clickLink(PDF_URL); });
   }
   function success() {
+    if (window.MMTrack) window.MMTrack('generate_lead', { source: 'brochure' });   // analytics.js
     form.hidden = true;
     var box = dialog.querySelector('.bro-success'); box.hidden = false;
     var again = box.querySelector('.bro-again');

@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Magic Meals – Homely Cooked Food. Ready in Minutes. | 100% Natural & Freeze-Dried</title>
+  <meta name="google-site-verification" content="dr5KWvq-iAoTRbIXg7BdRFP3CsrJT6uR6FftxZhrTZo">
+  <!-- the same ownership code the old website carried: keeps Google Search Console verified now that magicmeals.shop is the Shopify site -->
   <meta name="description" content="Authentic Indian comfort food. 100% natural, freeze-dried with zero chemical preservatives. Just add hot water. Perfect for travel, office and home.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +24,7 @@
   <link rel="stylesheet" href="profile.css?v=2">
   <link rel="stylesheet" href="about.css?v=4">
   <link rel="stylesheet" href="home-sections.css?v=20">
+  <link rel="stylesheet" href="drawer.css?v=4">
   <link rel="stylesheet" href="scenes/scene-colors.css">
   <link rel="stylesheet" href="scenes/scene.css?v=2">
   <link rel="stylesheet" href="pdp/pdp.css">
@@ -62,7 +65,7 @@
       <!-- Left side: Hamburger button + Key quick links (Shop, Combos, Jain) -->
       <div class="header-left-group">
         <button class="hamburger-btn" id="mobileMenuOpenBtn" aria-label="Open Meal Categories Menu" title="Browse Categories">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="8" x2="20" y2="8"/><line x1="4" y1="16" x2="14" y2="16"/></svg>
         </button>
 
         <nav class="header-key-links" aria-label="Quick Links">
@@ -104,15 +107,40 @@
   <div id="mobileDrawerBackdrop" class="mobile-drawer-backdrop" aria-hidden="true"></div>
   <aside id="mobileDrawer" class="mobile-drawer" role="dialog" aria-modal="true" aria-label="Main Menu">
     <div class="mobile-drawer-header">
-      <button id="mobileMenuCloseBtn" class="drawer-close-btn" aria-label="Close menu">✕</button>
+      <img class="drawer-logo" src="logo_live.png" alt="Magic Meals" width="600" height="240">
+      <button id="mobileMenuCloseBtn" class="drawer-close-btn" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
-    
+
     <div class="mobile-drawer-body">
       <nav class="mobile-categories-list" aria-label="Main Menu">
-        <button class="drawer-cat-btn" data-go="shop" aria-label="Shop">Shop</button>
-        <button class="drawer-cat-btn" data-go="byob" data-byob-label data-byob-aria aria-label="Build Your Box">Build Your Box</button>
-        <button class="drawer-cat-btn" data-go="about" aria-label="About Us">About Us</button>
+        <button class="drawer-cat-btn drawer-tile" data-go="shop" aria-label="Shop"><img class="drawer-tile-img" src="assets/collections/all.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><span class="drawer-tile-text"><b>Shop</b><small>Every meal, combo and dessert</small></span><span class="drawer-tile-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <button class="drawer-cat-btn drawer-tile" data-go="byob" aria-label="Build Your Box"><img class="drawer-tile-img" src="assets/collections/meals.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><span class="drawer-tile-text"><b data-byob-label>Build Your Box</b><small>Pick your meals, save up to 15%</small></span><span class="drawer-tile-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+        <button class="drawer-cat-btn drawer-tile" data-go="about" aria-label="About Us"><img class="drawer-tile-img" src="assets/story/mountain-meal.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><span class="drawer-tile-text"><b>About Us</b><small>Our story, in brief</small></span><span class="drawer-tile-go"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
       </nav>
+
+      <p class="drawer-label">Our Collections</p>
+      <div class="drawer-cols">
+          <a class="drawer-col" href="#shop?category=Combos" data-go="shop" data-cat="Combos" aria-label="Combos"><span class="c split"><img src="assets/collections/combos-left.webp" alt="" width="600" height="600" loading="lazy" decoding="async"><img src="assets/collections/combos-right.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Combos</b></a>
+          <a class="drawer-col" href="#shop?category=Breakfast" data-go="shop" data-cat="Breakfast" aria-label="Breakfast"><span class="c"><img src="assets/collections/breakfast.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Breakfast</b></a>
+          <a class="drawer-col" href="#shop?category=Meals" data-go="shop" data-cat="Meals" aria-label="Meals"><span class="c"><img src="assets/collections/meals.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Meals</b></a>
+          <a class="drawer-col" href="#shop?category=Rice" data-go="shop" data-cat="Rice" aria-label="Rice"><span class="c"><img src="assets/collections/rice.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Rice</b></a>
+          <a class="drawer-col" href="#shop?category=Dals" data-go="shop" data-cat="Dals" aria-label="Dals"><span class="c"><img src="assets/collections/dals.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Dals</b></a>
+          <a class="drawer-col" href="#shop?category=Soups" data-go="shop" data-cat="Soups" aria-label="Soups"><span class="c"><img src="assets/collections/soups.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Soups</b></a>
+          <a class="drawer-col" href="#shop?category=Desserts" data-go="shop" data-cat="Desserts" aria-label="Desserts"><span class="c"><img src="assets/collections/desserts.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>Desserts</b></a>
+          <a class="drawer-col" href="#shop?category=All" data-go="shop" data-cat="All" aria-label="All Meals"><span class="c"><img src="assets/collections/all.webp" alt="" width="600" height="600" loading="lazy" decoding="async"></span><b>All Meals</b></a>
+      </div>
+
+      <div class="drawer-foot">
+        <div class="drawer-pills">
+          <button type="button" class="drawer-pill" data-action="profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Account</button>
+          <a class="drawer-pill drawer-pill--wa" href="https://wa.me/918009900966" target="_blank" rel="noopener noreferrer" aria-label="Chat with Magic Meals on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.4-.7-2.9-1.2-4.700-4.200-4.800-4.400-.1-.2-1.200-1.600-1.200-3 0-1.400.7-2.100 1-2.400.2-.3.5-.3.700-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.3.5-.4.500c-.1.100-.3.300-.1.600.2.3.8 1.300 1.700 2.100 1.200 1 2.100 1.300 2.400 1.500.3.1.5.1.6-.1l.9-1.100c.2-.3.400-.2.600-.1l1.900.9c.3.1.5.2.5.3.1.2.1.8-.1 1.400z"/></svg>WhatsApp</a>
+        </div>
+        <ul class="drawer-social" aria-label="Follow Magic Meals">
+          <li><a href="https://www.facebook.com/profile.php?id=61577473937858" target="_blank" rel="noopener noreferrer" aria-label="Magic Meals on Facebook" title="Facebook"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a></li>
+          <li><a href="https://www.instagram.com/magicmeals.shop" target="_blank" rel="noopener noreferrer" aria-label="Magic Meals on Instagram" title="Instagram"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="2" width="18" height="18" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg></a></li>
+          <li><a href="https://www.youtube.com/@magicmealsofficial" target="_blank" rel="noopener noreferrer" aria-label="Magic Meals on YouTube" title="YouTube"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a></li>
+        </ul>
+      </div>
     </div>
   </aside>
 
@@ -351,9 +379,11 @@
   <script src="pack-prices.js" defer></script>
   <script src="pincode.js" defer></script>
   <script src="stock-status.js" defer></script>
+  <script src="analytics-config.js?v=1"></script>
+  <script src="analytics.js?v=1"></script>
   <script src="most-loved.js?v=1"></script>
   <script src="reels-data.js?v=1"></script>
-  <script src="main.js?v=36" defer></script>
+  <script src="main.js?v=37" defer></script>
   <script src="hero-products.js" defer></script>
   <script src="scenes/motion.js" defer></script>
   <script src="heroes/switcher.js?v=2" defer></script>
