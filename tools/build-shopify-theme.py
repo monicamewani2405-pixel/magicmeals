@@ -13,7 +13,7 @@ How it works (read this before changing anything):
   * Brochure form -> Shopify contact form. Pincode check -> zone estimate only (no server). Policy pages are inlined. Checkout -> the store's own /cart page
     (templates/cart.liquid) where Razorpay Magic Checkout runs, copied from your live theme.
 """
-import json, os, re, shutil, sys, zipfile
+import html as html_mod, json, os, re, shutil, sys, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -143,6 +143,21 @@ def build():
     spa_head = '\n  '.join([title, desc] + fonts + preload + [icon] + css_tags)
     spa_body = body.strip() + '\n  ' + contact_form + '\n  ' + '\n  '.join(f'<script src="@@ASSET:{aname(s)}@@" defer></script>' for s in scripts)
 
+    # Announcement bar: each message becomes a theme setting (Customize > Theme settings > Announcement bar) whose default is the text written in index.html,
+    # so the bar looks exactly as before until somebody edits a message. A message left empty in Shopify is hidden. (config/settings_schema.json below)
+    promo_texts = []
+
+    def promo_slide(m):
+        text = html_mod.unescape(re.sub(r'\s+', ' ', m.group(2)).strip())
+        assert "'" not in text and '{' not in text, 'announcement text must not contain a quote or a brace: ' + text
+        promo_texts.append(text)
+        i = len(promo_texts)
+        v = f'mm_promo_{i}'
+        return (f"{{% assign {v} = settings.promo_{i} %}}{{% if {v} == nil %}}{{% assign {v} = '{text}' %}}{{% endif %}}{{% assign {v} = {v} | strip %}}"
+                f'{{% unless {v} == \'\' %}}<div class="promo-slide{m.group(1) or ""}"><span>{{{{ {v} | escape }}}}</span></div>{{% endunless %}}')
+    spa_body_liquid = re.sub(r'<div class="promo-slide( active)?">\s*<span>(.*?)</span>\s*</div>', promo_slide, spa_body, flags=re.S)
+    assert len(promo_texts) >= 1, 'announcement bar slides not found in index.html'
+
     def asset_liquid(t):
         return re.sub(r'@@ASSET:([^@]+)@@', lambda m: "{{ '" + m.group(1) + "' | asset_url }}", t)
 
@@ -169,7 +184,7 @@ def build():
 </head>
 <body class="template-{{{{ template.name }}}}">
 {{% if template.name == 'index' %}}
-  {spa_body}
+  {spa_body_liquid}
   {{{{ content_for_layout }}}}
 {{% else %}}
   <header class="mm-bar"><a href="/" class="mm-bar-logo"><img src="{cdn('logo_live.png')}" alt="Magic Meals" width="150" height="60"></a>
@@ -202,12 +217,29 @@ def build():
         (T / f'{n}.liquid').write_text(redirect("'/#shop'"), encoding='utf-8')
     for n in ('page', 'blog', 'article'):
         (T / f'{n}.liquid').write_text(redirect("'/'"), encoding='utf-8')
-    (T / '404.liquid').write_text('<h1>Page not found</h1><p><a href="/">Back to Magic Meals</a></p>\n', encoding='utf-8')
+    # 404: old WooCommerce-style links (Meta/Google ads, Google results, WhatsApp) still land somewhere useful.
+    # /product/<name>/ -> that product, any other shop-like path -> the shop; the ?query (utm_*, fbclid) is kept so campaigns stay measured.
+    (T / '404.liquid').write_text('''<p id="nf-opening">Opening…</p>
+<div id="nf-box" hidden><h1>Page not found</h1><p><a href="/">Back to Magic Meals</a> · <a href="/#shop">Shop all meals</a></p></div>
+<script>
+(function () {
+  var p = decodeURIComponent(location.pathname).toLowerCase().replace(/\\/+$/, ''), q = location.search || '', m, to = '';
+  if ((m = p.match(/^\\/(?:product|products|item|shop|menu)\\/([^\\/]+)/)) && m[1] !== 'page') to = '/' + q + '#p-' + m[1].replace(/[^a-z0-9-]/g, '-').replace(/^-+|-+$/g, '');
+  else if (/^\\/(?:shop|store|menu|products|product|product-category|product-tag|category|collections|cart|checkout|my-account|ready-to-eat|meals)(?:\\/|$)/.test(p)) to = '/' + q + '#shop';
+  if (to) { location.replace(to); return; }
+  document.getElementById('nf-opening').hidden = true; document.getElementById('nf-box').hidden = false;
+})();
+</script>
+''', encoding='utf-8')
     (T / 'gift_card.liquid').write_text('<h1>Gift card</h1><p>{{ gift_card.initial_value | money }}</p><p>Code: {{ gift_card.code | format_code }}</p><p><a href="{{ shop.url }}">Shop now</a></p>\n', encoding='utf-8')
     (T / 'cart.liquid').write_text(read('tools/theme-cart.liquid'), encoding='utf-8')
-    (OUT / 'config' / 'settings_schema.json').write_text(json.dumps([{'name': 'theme_info', 'theme_name': 'Magic Meals', 'theme_version': '1.0.0', 'theme_author': 'Magic Meals',
-                                                                       'theme_documentation_url': 'https://magicmeals.shop', 'theme_support_url': 'https://magicmeals.shop'}], indent=2), encoding='utf-8')
-    (OUT / 'config' / 'settings_data.json').write_text('{}\n', encoding='utf-8')
+    schema = [{'name': 'theme_info', 'theme_name': 'Magic Meals', 'theme_version': '1.1.0', 'theme_author': 'Magic Meals',
+               'theme_documentation_url': 'https://magicmeals.shop', 'theme_support_url': 'https://magicmeals.shop'},
+              {'name': 'Announcement bar', 'settings': [{'type': 'header', 'content': 'Messages in the blue bar at the top of the site'}] +
+               [{'type': 'text', 'id': f'promo_{i}', 'label': f'Message {i}', **({'info': 'Leave a message empty to hide it.'} if i == 1 else {}), 'default': t} for i, t in enumerate(promo_texts, 1)]}]
+    (OUT / 'config' / 'settings_schema.json').write_text(json.dumps(schema, indent=2, ensure_ascii=False), encoding='utf-8')
+    # NO config/settings_data.json on purpose: Shopify keeps what the shop team saved in Customize in that file, and "shopify theme push" would overwrite it.
+    # Without it every setting shows its default (= the texts of index.html).
     (OUT / 'locales' / 'en.default.json').write_text('{}\n', encoding='utf-8')
 
     # ---- assets: code and styles (pictures are in Shopify Files)

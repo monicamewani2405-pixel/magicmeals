@@ -2353,7 +2353,7 @@
               ${descHtml || ingredientsHtml ? `
                 <section class="pdp-longdesc" aria-label="Description of ${p.title}">
                   <h2 class="pdp-longdesc-title">Description</h2>
-                  <div class="pdp-longdesc-body">${descHtml}${ingredientsHtml}</div>
+                  <div class="pdp-longdesc-body"><div data-pdp-desc="${p.id}">${descHtml}</div>${ingredientsHtml}</div>
                 </section>
               ` : ''}
             </div>
@@ -3039,6 +3039,7 @@
       if (!slides.length) return;
       let currentIdx = 0;
       let timer = null;
+      if (!document.querySelector('.promo-slide.active')) slides[0].classList.add('active');   // the first message was hidden in Shopify: show the next one
 
       function showSlide(idx) {
         slides.forEach((s, i) => {
@@ -3848,6 +3849,12 @@
           navigateTo('product', id);
           return;
         }
+        // an old store / ad link whose name is slightly different (e.g. "paneer-bhurji-120g"): the product whose id it starts with, else the shop
+        const near = PRODUCTS.filter(x => id.startsWith(x.id + '-')).sort((a, b) => b.id.length - a.id.length)[0];
+        if (near) { navigateTo('product', near.id); return; }
+        setSelectedCategory(getInitialCategory());
+        navigateTo('shop', null, State.selectedCategory);
+        return;
       }
       if (hash === 'shop' || rawHash.startsWith('shop')) {
         if (catParam) {
