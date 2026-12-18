@@ -3,8 +3,9 @@
 
    THE SAFETY RULE: the site keeps showing its own text (product-descriptions.js) UNLESS the description in Shopify was edited after
    shopify-desc-baseline.js was made (tools/desc-baseline.py). So nothing on the site changes until somebody edits a description in Shopify.
-   - Edited in Shopify  -> that text replaces the "Description" section of the product page (the part above Ingredients). Ingredients, the
-     weight / shelf-life table, the top one-line summary, price, name and pictures stay as they are.
+   - Edited in Shopify  -> that text replaces the "Description" section of the product page, INCLUDING its "Ingredients" part when the text has an
+     "Ingredients" heading (then the site's own list is hidden; without that heading the site's own Ingredients stay). The weight / shelf-life
+     table, the top one-line summary, price, name and pictures stay as they are.
    - Left empty in Shopify, a product with no fingerprint, or Shopify not reachable -> the site's own text stays. Nothing is ever blanked.
    Only plain formatting is accepted (paragraphs, bold, italic, bullet and numbered lists, headings); anything else is dropped, so a pasted
    script or picture cannot reach the page. Works on the PDP only (the wrapper [data-pdp-desc] drawn by main.js renderProductView).
@@ -16,6 +17,7 @@
   var inflight = {};
   var KEY = 'mm_desc_v1';               // sessionStorage: { handle: [time, html] }, so a reload does not flash the old text
   var TTL = 5 * 60 * 1000;
+  var ING_HEAD = /<h3>\s*ingredients\s*<\/h3>/i;               // a heading "Ingredients" inside the text edited in Shopify
   var WS = new RegExp('[ \\t\\n\\r\\f\\v\\u00a0\\u2028\\u2029\\ufeff]+', 'g');
 
   function cfg() { return window.SHOPIFY_CONFIG || {}; }
@@ -69,9 +71,12 @@
         if (fnv(html) !== BASE[handle]) {                                         // edited in Shopify, and something readable is left
           out = sanitize(html);
           // the site never shows the old store's cooking steps (water goes in first, see waterFactsOnly in main.js): the same filter for edited text
+          var ing = out.search(ING_HEAD), tail = '';
+          if (ing >= 0) { tail = out.slice(ing); out = out.slice(0, ing); }            // the Ingredients part is kept exactly as written
           if (out && typeof window.MM_waterFactsOnly === 'function') { try { out = window.MM_waterFactsOnly(out) || out; } catch (e) { /* keep the text */ } }
           var at = out.indexOf('<h3>Water to add</h3>');                          // the site says "boiling water" in that line (water_first_steps.py)
           if (at >= 0) out = out.slice(0, at) + out.slice(at).replace(/(\d+\s?ml\s+)hot(\s+water)/gi, '$1boiling$2');
+          out += tail;
         }
         cache[handle] = out; remember(handle, out);
         return out;
@@ -91,6 +96,8 @@
       if (!html || !now || now.getAttribute('data-live') === 'shopify') return;
       now.innerHTML = html;
       now.setAttribute('data-live', 'shopify');
+      var own = document.querySelector('[data-pdp-ing]');                         // the site's own Ingredients list: hidden only when the Shopify text has its own "Ingredients" part (never twice)
+      if (own && ING_HEAD.test(html)) own.hidden = true;
     });
   }
 

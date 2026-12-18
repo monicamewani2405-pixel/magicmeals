@@ -2355,7 +2355,7 @@
               ${descHtml || ingredientsHtml ? `
                 <section class="pdp-longdesc" aria-label="Description of ${p.title}">
                   <h2 class="pdp-longdesc-title">Description</h2>
-                  <div class="pdp-longdesc-body"><div data-pdp-desc="${p.id}">${descHtml}</div>${ingredientsHtml}</div>
+                  <div class="pdp-longdesc-body"><div data-pdp-desc="${p.id}">${descHtml}</div><div data-pdp-ing>${ingredientsHtml}</div></div>
                 </section>
               ` : ''}
             </div>

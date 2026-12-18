@@ -4,14 +4,16 @@
   3. A blank description, a Shopify error and an offline Shopify leave the site's own text.
 Run:  python tools/content-check.py [base-url]   (default: the index.html next to this repo, opened as a file)
 """
-import json, re, sys, pathlib
+import json, os, re, sys, pathlib
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 URL = sys.argv[1] if len(sys.argv) > 1 else (ROOT / 'index.html').as_uri()
 main = (ROOT / 'main.js').read_text(encoding='utf-8')
 IDS = sorted(set(re.findall(r"^\s+id: '([a-z0-9-]+)'", main, re.M)))
+if os.environ.get('QUICK'): IDS = sorted(set(IDS[::6]) | {'rajma-masala', 'dal-makhani', 'jain-upma'})
 bad = []
+QUICK = bool(os.environ.get('QUICK'))      # QUICK=1: part 1 on every 6th product only (the full run takes about 10 minutes)
 
 
 def check(name, ok, extra=''):
@@ -70,7 +72,7 @@ with sync_playwright() as p:
     ctx.close()
     print('   products edited in Shopify and shown from there:', [i for i in diff if i not in unexplained])
     check(f'1. all {len(IDS)} products: Description identical with the script off and on (except real Shopify edits)', not unexplained, unexplained[:10])
-    check('1. page shows a Description for most products', sum(1 for v in on.values() if v) >= 80, sum(1 for v in on.values() if v))
+    check('1. page shows a Description for most products', sum(1 for v in on.values() if v) >= len(IDS) - 5, sum(1 for v in on.values() if v))
     check('1. no script errors', not errs, errs[:3])
 
     # ---- 2. an edit in Shopify
@@ -114,6 +116,27 @@ with sync_playwright() as p:
     check('2b. edited text shows', r and 'Intro edited in Shopify.' in r, (r or '')[:150])
     check('2b. old cooking steps are not shown', r and 'Empty contents' not in r and 'oxygen absorber' not in r)
     check('2b. water line is water-first and says boiling', r and 'Water to add' in r and '190 ml boiling water' in r, (r or '')[:300])
+    ctx.close()
+
+    # ---- 2c. an edit that brings its own Ingredients part: shown once (the site's own list is hidden); without that heading the site's list stays
+    ING_EDIT = '<p>Intro.</p><h3>Ingredients</h3><p>Rice, salt &amp; <strong>spice</strong></p>'
+
+    def ing_handler(route):
+        pd = (route.request.post_data or '').replace(' ', '')
+        if 'descriptionHtml' in pd and '"h":"rajma-masala"' in pd:
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'data': {'product': {'descriptionHtml': ING_EDIT}}}))
+        else:
+            route.continue_()
+    ctx, pg, errs = fresh(b, handler=ing_handler)
+    VIS = "() => { const b = document.querySelector('.pdp-longdesc-body'); return b ? b.innerText : ''; }"      # what a visitor can read
+    grab(pg, 'rajma-masala', 1500)
+    r = pg.evaluate(VIS)
+    check('2c. edited Ingredients show', 'Rice, salt & spice' in r, r[-200:])
+    check('2c. the heading appears once', len(re.findall(r'Ingredients', r)) == 1, r[-300:])
+    check('2c. the site list is not shown as well', 'Kidney beans' not in r)
+    grab(pg, 'rajma-masala', 800)
+    again = pg.evaluate(VIS)
+    check('2c. still once after leaving and coming back', len(re.findall(r'Ingredients', again)) == 1 and 'Kidney beans' not in again)
     ctx.close()
 
     # ---- 3. blank, error, offline
