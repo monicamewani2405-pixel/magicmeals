@@ -66,7 +66,13 @@
       .then(function (j) {
         if (!j || j.errors || !j.data || !j.data.product) throw new Error('graphql');
         var html = j.data.product.descriptionHtml || '', out = '';
-        if (fnv(html) !== BASE[handle]) out = sanitize(html);                     // edited in Shopify, and something readable is left
+        if (fnv(html) !== BASE[handle]) {                                         // edited in Shopify, and something readable is left
+          out = sanitize(html);
+          // the site never shows the old store's cooking steps (water goes in first, see waterFactsOnly in main.js): the same filter for edited text
+          if (out && typeof window.MM_waterFactsOnly === 'function') { try { out = window.MM_waterFactsOnly(out) || out; } catch (e) { /* keep the text */ } }
+          var at = out.indexOf('<h3>Water to add</h3>');                          // the site says "boiling water" in that line (water_first_steps.py)
+          if (at >= 0) out = out.slice(0, at) + out.slice(at).replace(/(\d+\s?ml\s+)hot(\s+water)/gi, '$1boiling$2');
+        }
         cache[handle] = out; remember(handle, out);
         return out;
       })

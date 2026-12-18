@@ -60,8 +60,16 @@ with sync_playwright() as p:
     print('   product pages opened:', len(IDS) - len(nopage), 'of', len(IDS), '| ids with no product page (hidden / not products):', nopage[:12])
     IDS = [i for i in IDS if i not in nopage]
     diff = [i for i in IDS if off[i] != on[i]]
-    check(f'1. all {len(IDS)} products: Description identical with the script off and on', not diff, diff[:10])
-    check('1. no product marked as taken from Shopify', live == 0)
+    # a product may differ ONLY when it was really edited in Shopify (shown with data-live="shopify"); every other product must be identical
+    ctx, pg, _ = fresh(b)
+    unexplained = []
+    for i in diff:
+        grab(pg, i, 1500)
+        if pg.evaluate("() => (document.querySelector('[data-pdp-desc]') || {getAttribute: () => ''}).getAttribute('data-live')") != 'shopify':
+            unexplained.append(i)
+    ctx.close()
+    print('   products edited in Shopify and shown from there:', [i for i in diff if i not in unexplained])
+    check(f'1. all {len(IDS)} products: Description identical with the script off and on (except real Shopify edits)', not unexplained, unexplained[:10])
     check('1. page shows a Description for most products', sum(1 for v in on.values() if v) >= 80, sum(1 for v in on.values() if v))
     check('1. no script errors', not errs, errs[:3])
 
@@ -90,6 +98,22 @@ with sync_playwright() as p:
     back = grab(pg, 'rajma-masala', 600)
     check('2. edited text survives going back to the product', back and 'Brand <strong>new</strong> text' in back)
     check('2. no script errors', not errs, errs[:3])
+    ctx.close()
+
+    # ---- 2b. an edit that still carries the old store's cooking steps: they must not appear (the site is water-first), the rest stays
+    PREP = ('<p>Intro edited in Shopify.</p><h3>Preparation Instructions</h3><ol><li>Empty contents into a bowl.</li><li>Remove oxygen absorber.</li>'
+            '<li>Add 190 ml hot water.</li><li>Stir and cover for 5 minutes.</li></ol><p>&nbsp;</p>')
+
+    def prep_handler(route):
+        if 'descriptionHtml' in (route.request.post_data or '') and '"h":"jain-upma"' in (route.request.post_data or '').replace(' ', ''):
+            route.fulfill(status=200, content_type='application/json', body=json.dumps({'data': {'product': {'descriptionHtml': PREP}}}))
+        else:
+            route.continue_()
+    ctx, pg, errs = fresh(b, handler=prep_handler)
+    r = grab(pg, 'jain-upma', 1500)
+    check('2b. edited text shows', r and 'Intro edited in Shopify.' in r, (r or '')[:150])
+    check('2b. old cooking steps are not shown', r and 'Empty contents' not in r and 'oxygen absorber' not in r)
+    check('2b. water line is water-first and says boiling', r and 'Water to add' in r and '190 ml boiling water' in r, (r or '')[:300])
     ctx.close()
 
     # ---- 3. blank, error, offline

@@ -2196,6 +2196,8 @@
       return html.slice(0, m.index) + (lines.length ? `<h3>Water to add</h3><p>${lines.join('<br>')}</p>` : '');
     }
 
+    window.MM_waterFactsOnly = waterFactsOnly;   // shopify-content.js: a description edited in Shopify goes through the same water-first filter
+
     // the shared steps; Aam Ras is the one dish made with COLD water and a mixer (its pack says so), so it has its own wording (how-to-prepare.js coldSteps)
     function prepSteps(p) { return p.id === 'aam-ras' && HOW_TO_PREPARE.coldSteps ? HOW_TO_PREPARE.coldSteps : HOW_TO_PREPARE.steps; }
 
